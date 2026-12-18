@@ -37,7 +37,7 @@ def _session(root, *, dry=False):
     return Session(config, 'my/disk-clean.toml', system, dry=dry)
 
 
-def drive(scenario, *, dry=False, interval=0.001):
+def drive(scenario, *, dry=False, interval=60):
     """Run `scenario(app, pilot, root)` against a real Textual app in a 40x24 terminal."""
     with tempfile.TemporaryDirectory() as name:
         root = Path(name)
