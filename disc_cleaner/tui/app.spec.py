@@ -735,3 +735,450 @@ def _(t):
 
     t.ok(drive(scenario))
     t.end()
+
+
+def focus(app):
+    return app.focused.id
+
+
+@test('app: Tab moves the focus to the next button')
+def _(t):
+    async def scenario(app, pilot, root):
+        first = focus(app)
+        await pilot.press('tab')
+
+        return (first, focus(app))
+
+    result = drive(scenario)
+    expected = ('help', 'about')
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: Shift+Tab from the first button goes to the last one')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('shift+tab')
+
+        return focus(app)
+
+    result = drive(scenario)
+
+    t.equal(result, 'exit')
+    t.end()
+
+
+@test('app: Tab skips buttons that are hidden or disabled')
+def _(t):
+    async def scenario(app, pilot, root):
+        order = []
+
+        for _ in range(5):
+            await pilot.press('tab')
+            order.append(focus(app))
+
+        return order
+
+    result = drive(scenario)
+    expected = ['about', 'scan', 'menu', 'exit', 'help']
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: Tab on the result screen reaches Clean')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+        order = []
+
+        for _ in range(3):
+            await pilot.press('tab')
+            order.append(focus(app))
+
+        return order
+
+    result = drive(scenario)
+    expected = ['about', 'clean', 'scan']
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: Enter presses the focused button: Scan')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('tab', 'tab', 'enter')
+
+        return phase(app)
+
+    result = drive(scenario, interval=60)
+
+    t.equal(result, SCANNING)
+    t.end()
+
+
+@test('app: Enter on Help opens the Help window')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('enter')
+        await pilot.pause()
+
+        return text(app, '#modal-title')
+
+    result = drive(scenario)
+
+    t.equal(result, 'HELP')
+    t.end()
+
+
+@test('app: Tab and Enter work in the Confirm window: Cancel keeps the files')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+        await pilot.press('c')
+        await pilot.pause()
+        await pilot.press('tab', 'enter')
+        await pilot.pause()
+
+        return (phase(app), len(app.screen_stack), (root / 'a' / 'x').exists())
+
+    result = drive(scenario)
+    expected = (RESULT, 1, True)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: Enter on the default Confirm button cleans')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+        await pilot.press('c')
+        await pilot.pause()
+        await pilot.press('enter')
+        await until(app, pilot, lambda: phase(app) == DONE)
+
+        return (root / 'a' / 'x').exists()
+
+    t.not_ok(drive(scenario))
+    t.end()
+
+
+@test('app: j and k move the cursor down and up')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+        await pilot.press('j')
+        down = app.cursor
+        await pilot.press('k')
+
+        return (down, app.cursor)
+
+    result = drive(scenario)
+    expected = (1, 0)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: k at the top and j at the bottom stay on the list')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+        await pilot.press('k')
+        top = app.cursor
+        await pilot.press('j', 'j', 'j')
+
+        return (top, app.cursor)
+
+    result = drive(scenario)
+    expected = (0, 1)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: G goes to the last row and g to the first')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+        await pilot.press('G')
+        last = app.cursor
+        await pilot.press('g')
+
+        return (last, app.cursor)
+
+    result = drive(scenario)
+    expected = (1, 0)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: x selects and clears the row, as Space does')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+        await pilot.press('x')
+        cleared = app.session.selected_count
+        await pilot.press('x')
+
+        return (cleared, app.session.selected_count)
+
+    result = drive(scenario)
+    expected = (1, 2)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: l and h move the focus between buttons')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('l')
+        right = focus(app)
+        await pilot.press('h')
+        left = focus(app)
+        await pilot.press('h')
+
+        return (right, left, focus(app))
+
+    result = drive(scenario)
+    expected = ('about', 'help', 'exit')
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: ? opens the Help window')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('question_mark')
+        await pilot.pause()
+
+        return text(app, '#modal-title')
+
+    result = drive(scenario)
+
+    t.equal(result, 'HELP')
+    t.end()
+
+
+@test('app: the vim keys do nothing before a scan')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('j', 'k', 'g', 'G', 'x')
+
+        return (app.cursor, phase(app), len(app.screen_stack))
+
+    result = drive(scenario)
+    expected = (0, START, 1)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: the vim cursor keys do not move the list under a window')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+        await pilot.press('f1')
+        await pilot.pause()
+        await pilot.press('j', 'G', 'x')
+
+        return (app.cursor, app.session.selected_count)
+
+    result = drive(scenario)
+    expected = (0, 2)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: h and l move the focus inside a window')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+        await pilot.press('c')
+        await pilot.pause()
+        await pilot.press('l')
+        right = focus(app)
+        await pilot.press('h')
+
+        return (right, focus(app))
+
+    result = drive(scenario)
+    expected = ('cancel', 'yes')
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: j, k and Enter work in the Menu')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('m')
+        await pilot.pause()
+        await pilot.press('j', 'j', 'j', 'k', 'enter')
+        await pilot.pause()
+
+        return text(app, '#modal-title')
+
+    result = drive(scenario)
+
+    t.equal(result, 'ABOUT')
+    t.end()
+
+
+@test('app: the Menu wraps: k then j is back on Scan')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('m')
+        await pilot.pause()
+        await pilot.press('k', 'j', 'enter')
+        await pilot.pause()
+        await pilot.pause()
+
+        return (len(app.screen_stack), phase(app))
+
+    result = drive(scenario, interval=60)
+    expected = (1, SCANNING)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: a tap on Help opens the Help window')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.click('#help')
+        await pilot.pause()
+
+        return text(app, '#modal-title')
+
+    result = drive(scenario)
+
+    t.equal(result, 'HELP')
+    t.end()
+
+
+@test('app: a tap on Close closes a window')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.click('#about')
+        await pilot.pause()
+        await pilot.click('#close')
+        await pilot.pause()
+
+        return len(app.screen_stack)
+
+    result = drive(scenario)
+
+    t.equal(result, 1)
+    t.end()
+
+
+@test('app: a tap on Cancel keeps the files')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+        await pilot.press('c')
+        await pilot.pause()
+        await pilot.click('#cancel')
+        await pilot.pause()
+
+        return (phase(app), (root / 'a' / 'x').exists())
+
+    result = drive(scenario)
+    expected = (RESULT, True)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: a tap on a Menu item runs it')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.click('#menu')
+        await pilot.pause()
+        await pilot.click('#menu', offset=(2, 1))
+        await pilot.pause()
+
+        return text(app, '#modal-title')
+
+    result = drive(scenario)
+
+    t.equal(result, 'CONFIG')
+    t.end()
+
+
+@test('app: Right and Left move the focus between buttons')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('right')
+        right = focus(app)
+        await pilot.press('left')
+        left = focus(app)
+        await pilot.press('left')
+
+        return (right, left, focus(app))
+
+    result = drive(scenario)
+    expected = ('about', 'help', 'exit')
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: Down and Up move the cursor on the result screen')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+        await pilot.press('down')
+        down = app.cursor
+        await pilot.press('up')
+
+        return (down, app.cursor)
+
+    result = drive(scenario)
+    expected = (1, 0)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: Right and Left move the focus inside a window')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+        await pilot.press('c')
+        await pilot.pause()
+        await pilot.press('right')
+        right = focus(app)
+        await pilot.press('left')
+
+        return (right, focus(app))
+
+    result = drive(scenario)
+    expected = ('cancel', 'yes')
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: Down, Up and Enter work in the Menu')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('m')
+        await pilot.pause()
+        await pilot.press('down', 'down', 'down', 'up', 'enter')
+        await pilot.pause()
+
+        return text(app, '#modal-title')
+
+    result = drive(scenario)
+
+    t.equal(result, 'ABOUT')
+    t.end()

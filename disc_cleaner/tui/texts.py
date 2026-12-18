@@ -14,6 +14,9 @@ HELP = (
     'KEYS',
     ' S Scan  C Clean  M Menu  Q Exit',
     ' Esc Stop  F1 Help  F2 About',
+    ' Tab, h l, arrows: buttons',
+    ' j k, arrows: rows  g G: ends',
+    ' Space or x selects  Enter presses',
 )
 
 ABOUT = (

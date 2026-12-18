@@ -35,3 +35,10 @@ def _(t):
     expected = ['scan', 'config', 'about', 'exit']
     t.deep_equal([key for key, _label in MENU], expected)
     t.end()
+
+
+@test('texts: help names the keyboard: Tab, Enter and the vim keys')
+def _(t):
+    text = '\n'.join(HELP)
+    t.ok(all(word in text for word in ('Tab', 'Enter', 'j k', 'h l', 'g G')))
+    t.end()

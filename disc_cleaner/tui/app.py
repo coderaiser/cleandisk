@@ -28,6 +28,7 @@ OWN_ACTIONS = {
     'stop',
     'resume',
     'cursor',
+    'cursor_to',
     'select_row',
     'menu',
     'help',
@@ -76,7 +77,26 @@ class Body(Static):
         self.post_message(self.RowClicked(event.y))
 
 
-class InfoModal(ModalScreen[None]):
+class Window(ModalScreen):
+    """A window. Textual keeps the app's keys out of it, so the focus keys live here too."""
+
+    BINDINGS: ClassVar[list[BindingType]] = [
+        Binding('h', 'move_focus(-1)'),
+        Binding('left', 'move_focus(-1)'),
+        Binding('l', 'move_focus(1)'),
+        Binding('right', 'move_focus(1)'),
+    ]
+
+    def action_move_focus(self, step):
+        move_focus(self, step)
+
+
+def move_focus(screen, step):
+    move = screen.focus_next if step > 0 else screen.focus_previous
+    move()
+
+
+class InfoModal(Window):
     """A window with a title, some text and a Close button."""
 
     BINDINGS: ClassVar[list[BindingType]] = [Binding('escape', 'close', 'Close')]
@@ -103,7 +123,7 @@ class InfoModal(ModalScreen[None]):
         self.dismiss(None)
 
 
-class ConfirmModal(ModalScreen[bool]):
+class ConfirmModal(Window):
     BINDINGS: ClassVar[list[BindingType]] = [Binding('escape', 'cancel', 'Cancel')]
 
     def __init__(self, lines):
@@ -128,8 +148,12 @@ class ConfirmModal(ModalScreen[bool]):
         self.dismiss(False)
 
 
-class MenuModal(ModalScreen[str | None]):
-    BINDINGS: ClassVar[list[BindingType]] = [Binding('escape', 'close', 'Close')]
+class MenuModal(Window):
+    BINDINGS: ClassVar[list[BindingType]] = [
+        Binding('escape', 'close', 'Close'),
+        Binding('j', 'step(1)'),
+        Binding('k', 'step(-1)'),
+    ]
 
     def compose(self):
         with Vertical(classes='window'):
@@ -142,6 +166,10 @@ class MenuModal(ModalScreen[str | None]):
 
     def on_option_list_option_selected(self, event):
         self.dismiss(MENU[event.option_index][0])
+
+    def action_step(self, delta):
+        menu = self.query_one('#menu', OptionList)
+        menu.action_cursor_down() if delta > 0 else menu.action_cursor_up()
 
     def action_close(self):
         self.dismiss(None)
@@ -163,6 +191,16 @@ class DiskCleanerApp(App):
         Binding('up', 'cursor(-1)'),
         Binding('down', 'cursor(1)'),
         Binding('space', 'select_row'),
+        Binding('x', 'select_row'),
+        Binding('j', 'cursor(1)'),
+        Binding('k', 'cursor(-1)'),
+        Binding('g', 'cursor_to(0)'),
+        Binding('G', 'cursor_to(-1)'),
+        Binding('h', 'move_focus(-1)'),
+        Binding('left', 'move_focus(-1)'),
+        Binding('l', 'move_focus(1)'),
+        Binding('right', 'move_focus(1)'),
+        Binding('question_mark', 'help'),
     ]
 
     def __init__(self, session, *, interval=0.02, version=__version__):
@@ -234,6 +272,7 @@ class DiskCleanerApp(App):
             'stop': phase in BUSY,
             'resume': phase == STOPPED,
             'cursor': phase == RESULT,
+            'cursor_to': phase == RESULT,
             'select_row': phase == RESULT,
         }
 
@@ -255,6 +294,13 @@ class DiskCleanerApp(App):
     def action_cursor(self, delta):
         self.cursor += delta
         self.refresh_view()
+
+    def action_cursor_to(self, index):
+        self.cursor = index if index >= 0 else len(self.session.found) + index
+        self.refresh_view()
+
+    def action_move_focus(self, step):
+        move_focus(self.screen, step)
 
     def action_select_row(self):
         self.session.toggle(self.cursor)

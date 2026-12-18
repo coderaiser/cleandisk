@@ -198,13 +198,20 @@ The flow:
 |-----|--------|
 | `S` | scan |
 | `C` | clean the selected items (asks first) |
-| `Up` `Down` `Space` | move, select or clear |
+| `Up` `Down` or `j` `k` | move the cursor |
+| `g` `G` | first row, last row |
+| `Space` or `x` | select or clear a row |
+| `Tab` `Shift+Tab`, `Left` `Right` or `h` `l` | move between buttons |
+| `Enter` | press the focused button |
 | `Esc` | stop the running scan or clean |
 | `R` | resume |
 | `M` | menu |
-| `F1` | help |
+| `F1` or `?` | help |
 | `F2` | about |
 | `Q` `F10` | exit |
+
+A tap on a terminal is a mouse click: a tap on a button presses it, and a tap on a row selects or clears it.
+The same keys work inside a window (Menu, Confirm, Help, About).
 
 The screens below are real: the tool was run in a 40 column terminal against a sandbox of sparse sample files.
 A window (Confirm, Menu, About) is drawn over the screen it opened from.
@@ -373,9 +380,10 @@ Help (`F1`) explains how it works:
 ║KEYS                                  ║
 ║ S Scan  C Clean  M Menu  Q Exit      ║
 ║ Esc Stop  F1 Help  F2 About          ║
+║ Tab, h l, arrows: buttons            ║
+║ j k, arrows: rows  g G: ends         ║
+║ Space or x selects  Enter presses    ║
 ║──────────────────────────────────────║
-║[ Close ]                             ║
-╚══════════════════════════════════════╝
 ```
 
 About (`F2`) shows the version:
