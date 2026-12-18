@@ -10,7 +10,9 @@ from rich.text import Text
 from textual.app import App
 from textual.binding import Binding, BindingType
 from textual.containers import Horizontal, Vertical
+from textual.drivers.linux_driver import LinuxDriver
 from textual.message import Message
+from textual.messages import InBandWindowResize
 from textual.screen import ModalScreen
 from textual.widgets import Button, OptionList, Static
 
@@ -22,6 +24,9 @@ from disc_cleaner.tui.view import confirm_lines, render
 
 BUSY = (SCANNING, CLEANING)
 RULE = '─' * INNER
+CURSOR = 'black on #00aaaa'
+BUTTONS = ('clean', 'scan', 'stop', 'resume', 'exit')
+FOCUS_ORDER = ('clean', 'resume', 'stop', 'scan')
 OWN_ACTIONS = {
     'scan',
     'clean',
@@ -40,6 +45,22 @@ OWN_ACTIONS = {
 
 def _caption(label):
     return Text(f'[ {label} ]')
+
+
+class CellMouseDriver(LinuxDriver):  # pragma: no cover - needs a real terminal
+    """Keep the mouse in cells.
+
+    A terminal like Termius answers the in-band resize query with pixel sizes.
+    Textual then reads every mouse position as pixels, but the terminal keeps
+    sending cells, so a tap lands near the top left corner. Declining the
+    in-band report keeps Textual on cells. The size still comes from SIGWINCH.
+    """
+
+    def process_message(self, message):
+        if isinstance(message, InBandWindowResize):
+            message = InBandWindowResize(supported=False, enabled=False)
+
+        super().process_message(message)
 
 
 class TapButton(Button):
@@ -92,7 +113,7 @@ class Body(Static):
         text = Text()
 
         for index, line in enumerate(lines):
-            text.append(line, style='reverse' if index == cursor else '')
+            text.append(line, style=CURSOR if index == cursor else '')
             text.append('\n' if index < len(lines) - 1 else '')
 
         self.update(text)
@@ -104,6 +125,9 @@ class Body(Static):
 class Window(ModalScreen):
     """A window. Textual keeps the app's keys out of it, so the focus keys live here too."""
 
+    AUTO_FOCUS = '*'
+    finished = False
+
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding('h', 'move_focus(-1)'),
         Binding('left', 'move_focus(-1)'),
@@ -113,6 +137,14 @@ class Window(ModalScreen):
 
     def action_move_focus(self, step):
         move_focus(self, step)
+
+    def finish(self, result):
+        """Close the window once. A tap can arrive as a press and then as a click."""
+        if self.finished:
+            return
+
+        self.finished = True
+        self.dismiss(result)
 
 
 def move_focus(screen, step):
@@ -141,10 +173,10 @@ class InfoModal(Window):
 
     def on_button_pressed(self, event):
         event.stop()
-        self.dismiss(None)
+        self.finish(None)
 
     def action_close(self):
-        self.dismiss(None)
+        self.finish(None)
 
 
 class ConfirmModal(Window):
@@ -166,10 +198,10 @@ class ConfirmModal(Window):
 
     def on_button_pressed(self, event):
         event.stop()
-        self.dismiss(event.button.id == 'yes')
+        self.finish(event.button.id == 'yes')
 
     def action_cancel(self):
-        self.dismiss(False)
+        self.finish(False)
 
 
 class MenuModal(Window):
@@ -189,19 +221,20 @@ class MenuModal(Window):
         self.query_one('#menu', OptionList).highlighted = 0
 
     def on_option_list_option_selected(self, event):
-        self.dismiss(MENU[event.option_index][0])
+        self.finish(MENU[event.option_index][0])
 
     def action_step(self, delta):
         menu = self.query_one('#menu', OptionList)
         menu.action_cursor_down() if delta > 0 else menu.action_cursor_up()
 
     def action_close(self):
-        self.dismiss(None)
+        self.finish(None)
 
 
 class DiskCleanerApp(App):
     CSS_PATH = 'app.tcss'
     ENABLE_COMMAND_PALETTE = False
+    AUTO_FOCUS = '#scan'
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding('s', 'scan'),
         Binding('c', 'clean'),
@@ -235,6 +268,11 @@ class DiskCleanerApp(App):
         self.cursor = 0
         self.current = None
 
+    def get_driver_class(self):  # pragma: no cover - a real terminal only
+        driver = super().get_driver_class()
+
+        return CellMouseDriver if driver is LinuxDriver else driver
+
     def compose(self):
         with Vertical(id='frame'):
             with Horizontal(id='top'):
@@ -249,7 +287,7 @@ class DiskCleanerApp(App):
             yield Static(RULE, classes='rule')
 
             with Horizontal(id='buttons'):
-                for key in ('clean', 'scan', 'stop', 'resume', 'menu', 'exit'):
+                for key in BUTTONS:
                     yield _button(key.capitalize(), key)
 
     def on_mount(self):
@@ -275,6 +313,18 @@ class DiskCleanerApp(App):
             if spec:
                 _fit_label(button, _caption(spec.label))
                 button.disabled = not spec.enabled
+
+        self._focus_primary()
+
+    def _focus_primary(self):
+        """Keep a button focused: the one to press next. The user's own choice stays."""
+        focused = self.focused
+
+        if len(self.screen_stack) > 1 or (focused and focused.display and not focused.disabled):
+            return
+
+        buttons = (self.query_one(f'#buttons #{key}', Button) for key in FOCUS_ORDER)
+        next(button for button in buttons if button.display and not button.disabled).focus()
 
     def tick(self):
         """Do one piece of the running work. A timer calls this."""

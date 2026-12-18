@@ -1,6 +1,7 @@
 import asyncio
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 from tapify import test
 from textual.widgets import Button, Static
@@ -112,7 +113,7 @@ def _(t):
     expected = (
         'DISK CLEANER',
         'Config: 4 paths loaded',
-        ['scan', 'menu', 'exit'],
+        ['scan', 'exit'],
         ['help', 'about'],
         (40, 38),
     )
@@ -155,7 +156,7 @@ def _(t):
             shown(app),
         )
 
-    expected = ('SCAN RESULT', True, 'Sel: 2   Will free: 35B', ['clean', 'scan', 'menu', 'exit'])
+    expected = ('SCAN RESULT', True, 'Sel: 2   Will free: 35B', ['clean', 'scan', 'exit'])
     result = drive(scenario)
     t.deep_equal(result, expected)
     t.end()
@@ -204,7 +205,7 @@ def _(t):
         return stopped, resumed
 
     result = drive(scenario, interval=60)
-    expected = ((STOPPED, 'STOPPED', ['resume', 'menu', 'exit']), SCANNING)
+    expected = ((STOPPED, 'STOPPED', ['resume', 'exit']), SCANNING)
 
     t.deep_equal(result, expected)
     t.end()
@@ -372,7 +373,7 @@ def _(t):
             next(button.label.plain for button in app.query('#buttons Button') if button.display),
         )
 
-    expected = ('DONE', True, True, ['scan', 'menu', 'exit'], False, '[ Scan again ]')
+    expected = ('DONE', True, True, ['scan', 'exit'], False, '[ Scan again ]')
     result = drive(scenario)
     t.deep_equal(result, expected)
     t.end()
@@ -585,7 +586,7 @@ def _(t):
 @test('app: Menu, Scan starts a scan')
 def _(t):
     async def scenario(app, pilot, root):
-        await pilot.click('#menu')
+        await pilot.press('m')
         await pilot.pause()
         await pilot.press('enter')
         await pilot.pause()
@@ -689,7 +690,7 @@ def _(t):
     t.end()
 
 
-@test('app: the result screen fits 40 columns: four buttons, no scrollbar')
+@test('app: the result screen fits 40 columns: three buttons, no scrollbar')
 def _(t):
     async def scenario(app, pilot, root):
         await scanned(app, pilot)
@@ -703,7 +704,7 @@ def _(t):
         )
 
     result = drive(scenario)
-    expected = (4, True, False)
+    expected = (3, True, False)
 
     t.deep_equal(result, expected)
     t.end()
@@ -750,13 +751,13 @@ def _(t):
         return (first, focus(app))
 
     result = drive(scenario)
-    expected = ('help', 'about')
+    expected = ('scan', 'exit')
 
     t.deep_equal(result, expected)
     t.end()
 
 
-@test('app: Shift+Tab from the first button goes to the last one')
+@test('app: Shift+Tab goes back to the previous button')
 def _(t):
     async def scenario(app, pilot, root):
         await pilot.press('shift+tab')
@@ -765,7 +766,7 @@ def _(t):
 
     result = drive(scenario)
 
-    t.equal(result, 'exit')
+    t.equal(result, 'about')
     t.end()
 
 
@@ -781,17 +782,17 @@ def _(t):
         return order
 
     result = drive(scenario)
-    expected = ['about', 'scan', 'menu', 'exit', 'help']
+    expected = ['exit', 'help', 'about', 'scan', 'exit']
 
     t.deep_equal(result, expected)
     t.end()
 
 
-@test('app: Tab on the result screen reaches Clean')
+@test('app: Tab on the result screen goes on from Clean')
 def _(t):
     async def scenario(app, pilot, root):
         await scanned(app, pilot)
-        order = []
+        order = [focus(app)]
 
         for _ in range(3):
             await pilot.press('tab')
@@ -800,7 +801,7 @@ def _(t):
         return order
 
     result = drive(scenario)
-    expected = ['about', 'clean', 'scan']
+    expected = ['clean', 'scan', 'exit', 'help']
 
     t.deep_equal(result, expected)
     t.end()
@@ -809,7 +810,7 @@ def _(t):
 @test('app: Enter presses the focused button: Scan')
 def _(t):
     async def scenario(app, pilot, root):
-        await pilot.press('tab', 'tab', 'enter')
+        await pilot.press('enter')
 
         return phase(app)
 
@@ -822,7 +823,7 @@ def _(t):
 @test('app: Enter on Help opens the Help window')
 def _(t):
     async def scenario(app, pilot, root):
-        await pilot.press('enter')
+        await pilot.press('shift+tab', 'shift+tab', 'enter')
         await pilot.pause()
 
         return text(app, '#modal-title')
@@ -946,7 +947,7 @@ def _(t):
         return (right, left, focus(app))
 
     result = drive(scenario)
-    expected = ('about', 'help', 'exit')
+    expected = ('exit', 'scan', 'about')
 
     t.deep_equal(result, expected)
     t.end()
@@ -1101,7 +1102,7 @@ def _(t):
 @test('app: a tap on a Menu item runs it')
 def _(t):
     async def scenario(app, pilot, root):
-        await pilot.click('#menu')
+        await pilot.press('m')
         await pilot.pause()
         await pilot.click('#menu', offset=(2, 1))
         await pilot.pause()
@@ -1126,7 +1127,7 @@ def _(t):
         return (right, left, focus(app))
 
     result = drive(scenario)
-    expected = ('about', 'help', 'exit')
+    expected = ('exit', 'scan', 'about')
 
     t.deep_equal(result, expected)
     t.end()
@@ -1313,6 +1314,109 @@ def _(t):
 
     result = drive(scenario)
     expected = (2, START)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: Scan is focused when the program starts')
+def _(t):
+    async def scenario(app, pilot, root):
+        return focus(app)
+
+    result = drive(scenario)
+
+    t.equal(result, 'scan')
+    t.end()
+
+
+@test('app: Stop is focused while a scan runs')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('s')
+        await pilot.pause()
+
+        return focus(app)
+
+    result = drive(scenario, interval=60)
+
+    t.equal(result, 'stop')
+    t.end()
+
+
+@test('app: Clean is focused when the scan is ready')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+
+        return focus(app)
+
+    result = drive(scenario)
+
+    t.equal(result, 'clean')
+    t.end()
+
+
+@test('app: Resume is focused when the work is stopped')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('s')
+        await pilot.press('escape')
+        await pilot.pause()
+
+        return focus(app)
+
+    result = drive(scenario, interval=60)
+
+    t.equal(result, 'resume')
+    t.end()
+
+
+@test('app: Scan is focused again when the work is done')
+def _(t):
+    async def scenario(app, pilot, root):
+        await cleaned(app, pilot)
+        await until(app, pilot, lambda: phase(app) == DONE)
+        await pilot.pause()
+
+        return focus(app)
+
+    result = drive(scenario)
+
+    t.equal(result, 'scan')
+    t.end()
+
+
+@test('app: the Menu button is gone, the M key still opens the Menu')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('m')
+        await pilot.pause()
+
+        return (len(app.query('#buttons #menu')), len(app.screen_stack))
+
+    result = drive(scenario)
+    expected = (0, 2)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: a second pick in the Menu is ignored: no crash')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('m')
+        await pilot.pause()
+        menu = app.screen
+        pick = SimpleNamespace(option_index=0)
+        menu.on_option_list_option_selected(pick)
+        menu.on_option_list_option_selected(pick)
+        await pilot.pause()
+
+        return (len(app.screen_stack), phase(app))
+
+    result = drive(scenario, interval=60)
+    expected = (1, SCANNING)
 
     t.deep_equal(result, expected)
     t.end()

@@ -102,7 +102,7 @@ def _(t):
             'DISK CLEANER',
             'Config: 4 paths loaded'.ljust(INNER),
             (),
-            [('scan', 'Scan', True), ('menu', 'Menu', True), ('exit', 'Exit', True)],
+            [('scan', 'Scan', True), ('exit', 'Exit', True)],
             True,
         )
         t.deep_equal(
@@ -228,7 +228,6 @@ def _(t):
             [
                 ('clean', 'Clean', True),
                 ('scan', 'Scan', True),
-                ('menu', 'Menu', True),
                 ('exit', 'Exit', True),
             ],
         )
@@ -368,7 +367,7 @@ def _(t):
             True,
             True,
             'Freed: 35B   Free: 100.0G->250.0G',
-            [('scan', 'Scan again', True), ('menu', 'Menu', True), ('exit', 'Exit', True)],
+            [('scan', 'Scan again', True), ('exit', 'Exit', True)],
         )
         t.deep_equal(
             (
@@ -411,7 +410,7 @@ def _(t):
             'Completed: 0 of 2 items',
             'Freed: 10B / 35B',
             True,
-            [('resume', 'Resume', True), ('menu', 'Menu', True), ('exit', 'Exit', True)],
+            [('resume', 'Resume', True), ('exit', 'Exit', True)],
         )
         t.deep_equal(
             (

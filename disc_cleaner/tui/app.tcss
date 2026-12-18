@@ -1,13 +1,27 @@
-Screen { align: center top; overflow: hidden; }
-#frame, .window { width: 40; height: auto; border: double white; background: $surface; }
-ModalScreen { align: center middle; }
-Button { border: none; min-width: 0; height: 1; padding: 0; margin: 0 1 0 0; background: transparent; }
-Button:hover { text-style: reverse; }
-Button:focus { text-style: reverse; }
-Button:disabled { opacity: 40%; }
+/* Midnight Commander colors: blue panels, cyan bars, gray windows. */
+Screen { align: center top; overflow: hidden; background: #0000aa; color: #aaaaaa; }
+ModalScreen { align: center middle; background: #0000aa 60%; }
+#frame { width: 40; height: auto; border: double white; background: #0000aa; color: #aaaaaa; }
+.window { width: 40; height: auto; border: double white; background: #aaaaaa; color: black; }
+Button { border: none; min-width: 0; height: 1; padding: 0; margin: 0 1 0 0; }
+Button:disabled { opacity: 50%; }
 #top, #buttons, .actions { height: 1; }
+#top { background: #00aaaa; color: black; }
+#buttons { background: #00aaaa; color: black; }
+#top Button, #buttons Button { background: #00aaaa; color: black; text-style: none; }
+#top Button:hover, #top Button:focus, #buttons Button:hover, #buttons Button:focus {
+    background: black; color: #00aaaa; text-style: bold;
+}
+.window Button { background: #aaaaaa; color: black; text-style: none; }
+.window Button:hover, .window Button:focus { background: #00aaaa; color: black; text-style: bold; }
 #title, #modal-title { width: 1fr; text-style: bold; }
+#title { color: black; }
+#modal-title { color: black; }
 #top Button { width: auto; }
-#body { min-height: 8; }
-.rule { height: 1; color: $text-muted; }
-OptionList { border: none; height: auto; background: transparent; }
+#body { min-height: 8; color: #ffffff; }
+.rule { height: 1; color: white; }
+.window .rule { color: black; }
+OptionList { border: none; height: auto; background: #aaaaaa; color: black; }
+OptionList > .option-list--option { color: black; }
+OptionList > .option-list--option-highlighted { background: #00aaaa; color: black; text-style: bold; }
+OptionList > .option-list--option-hover { background: #00aaaa; color: black; }

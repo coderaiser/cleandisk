@@ -57,7 +57,7 @@ def _view(title, lines, footer=(), buttons=(), cursor=None):
 
 
 def _menu_buttons(*first):
-    return (*first, Button('menu', 'Menu'), Button('exit', 'Exit'))
+    return (*first, Button('exit', 'Exit'))
 
 
 def _size_count(item):

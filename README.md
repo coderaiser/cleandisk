@@ -205,12 +205,15 @@ The flow:
 | `Enter` | press the focused button |
 | `Esc` | stop the running scan or clean |
 | `R` | resume |
-| `M` | menu |
+| `M` | menu (Scan, Config, About, Exit) |
 | `F1` or `?` | help |
 | `F2` | about |
 | `Q` `F10` | exit |
 
 A tap on a terminal is a mouse click: a tap on a button presses it, and a tap on a row selects or clears it.
+The press counts, so it works in Termius on a phone, where the release can be lost.
+The colors follow Midnight Commander: a blue panel, cyan bars, a gray window.
+The Scan button is focused at the start, so `Enter` begins a scan.
 The same keys work inside a window (Menu, Confirm, Help, About).
 
 The screens below are real: the tool was run in a 40 column terminal against a sandbox of sparse sample files.
@@ -231,7 +234,7 @@ Start:
 ║                                      ║
 ║                                      ║
 ║──────────────────────────────────────║
-║[ Scan ] [ Menu ] [ Exit ]            ║
+║[ Scan ] [ Exit ]                     ║
 ╚══════════════════════════════════════╝
 ```
 
@@ -273,7 +276,7 @@ Scan result:
 ║──────────────────────────────────────║
 ║Sel: 3   Will free: 9.2G              ║
 ║──────────────────────────────────────║
-║[ Clean ] [ Scan ] [ Menu ] [ Exit ]  ║
+║[ Clean ] [ Scan ] [ Exit ]           ║
 ╚══════════════════════════════════════╝
 ```
 
@@ -335,7 +338,7 @@ Stopped:
 ║[ ] nvm cache                     931M║
 ║                                      ║
 ║──────────────────────────────────────║
-║[ Resume ] [ Menu ] [ Exit ]          ║
+║[ Resume ] [ Exit ]                   ║
 ╚══════════════════════════════════════╝
 ```
 
@@ -357,7 +360,7 @@ Done:
 ║████████████████████████ 100%         ║
 ║Freed: 9.2G   Free: 12.3G->21.5G      ║
 ║──────────────────────────────────────║
-║[ Scan again ] [ Menu ] [ Exit ]      ║
+║[ Scan again ] [ Exit ]               ║
 ╚══════════════════════════════════════╝
 ```
 
@@ -404,7 +407,7 @@ About (`F2`) shows the version:
 ║──────────────────────────────────────║
 ║[ Close ]                             ║
 ╚══════════════════════════════════════╝
-║[ Scan again ] [ Menu ] [ Exit ]      ║
+║[ Scan again ] [ Exit ]               ║
 ╚══════════════════════════════════════╝
 ```
 
@@ -426,7 +429,7 @@ Menu (`M`):
 ║ Exit                                 ║
 ╚══════════════════════════════════════╝
 ║──────────────────────────────────────║
-║[ Scan again ] [ Menu ] [ Exit ]      ║
+║[ Scan again ] [ Exit ]               ║
 ╚══════════════════════════════════════╝
 ```
 
