@@ -48,7 +48,7 @@ def _(t):
         result = clean(_build(root, {'a': {'x': 10}}), dry=True)
         expected = (['x'], 10)
         t.deep_equal((_names(root, 'a'), result.freed), expected)
-    t.end()
+        t.end()
 
 
 @test('clean: ids select the targets')
