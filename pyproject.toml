@@ -1,0 +1,150 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "disc-cleaner"
+version = "0.1.0"
+description = "Free disk space: clear the Bun cache, remove old Node versions, clear the nvm cache"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "coderaiser" }]
+keywords = ["disk", "cleanup", "cache", "nvm", "bun", "node"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Systems Administration",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/coderaiser/disc-cleaner"
+Repository = "https://github.com/coderaiser/disc-cleaner"
+Issues = "https://github.com/coderaiser/disc-cleaner/issues"
+Releases = "https://github.com/coderaiser/disc-cleaner/releases"
+
+[project.scripts]
+disc-cleaner = "disc_cleaner.__main__:main"
+disc-clean = "disc_cleaner.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["disc_cleaner"]
+exclude = ["**/*.spec.py"]
+
+[tool.hatch.build.targets.sdist]
+include = ["disc_cleaner", "README.md", "LICENSE"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["README.md"]
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = "single"
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "I", "UP", "B", "SIM",
+    "RET", "RUF", "PTH", "ARG", "BLE", "C90", "PERF", "PIE", "PL",
+    "TRY", "ERA", "T20", "A", "C4", "FURB", "SLF", "TC",
+]
+ignore = ["B006"]
+
+[tool.ruff.lint.per-file-ignores]
+"*.spec.py" = ["ARG", "SLF", "PLR2004", "PLC0415"]
+"scripts/*.py" = ["TRY003"]
+
+[tool.coverage.run]
+source = ["disc_cleaner", "scripts"]
+branch = true
+omit = ["**/*spec.py"]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+skip_covered = true
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "if os.name == .nt.:",
+    ": \\.\\.\\.$",
+]
+
+[tool.ty.environment]
+python-version = "3.11"
+
+[tool.ty.src]
+include = ["disc_cleaner", "scripts"]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.6",
+    "tapify>=0.2.0",
+    "coverage>=7",
+    "ty>=1.3",
+    "poethepoet>=0.49.0",
+    "splin>=0.2.0",
+]
+
+[tool.poe.tasks]
+"update"=  "uv sync --upgrade"
+"test:no-worker" = "python -m tapify 'disc_cleaner/**/*.spec.py' 'scripts/**/*.spec.py' --no-worker"
+"coverage:run" = "coverage run -m tapify 'disc_cleaner/**/*.spec.py' 'scripts/**/*.spec.py'"
+"coverage:report" = "coverage report"
+"coverage:lcov" = "coverage lcov -o coverage.lcov"
+"types:project" = "ty check"
+"types:api" = "ty check --error all disc_cleaner/__init__.py"
+"lint:splin" = "python -m splin ."
+"lint:check" = "ruff check ."
+"lint:format" = "ruff format --check ."
+"fix:lint:splin" = "python -m splin --fix ."
+"fix:lint:check" = "ruff check --fix ."
+"fix:lint:format" = "ruff format ."
+"release:check" = ["lint", "coverage", "types"]
+"release:run" = "python scripts/release.py"
+
+[tool.poe.tasks.test]
+help = "Run all specs once"
+cmd = "python -m tapify 'disc_cleaner/**/*.spec.py' 'scripts/**/*.spec.py'"
+
+[tool.poe.tasks.coverage]
+help = "Run specs with coverage, print the report, fail below the limit"
+sequence = ["coverage:run", "coverage:report", "coverage:lcov"]
+
+[tool.poe.tasks.types]
+help = "Check types for the project and for the public API"
+sequence = ["types:project", "types:api"]
+
+[tool.poe.tasks.lint]
+help = "Check code style and errors, do not change files"
+sequence = ["lint:splin", "lint:check", "lint:format"]
+
+[tool.poe.tasks."fix:lint"]
+help = "Fix code style and errors, format the code"
+sequence = ["fix:lint:splin", "fix:lint:check", "fix:lint:format"]
+ignore_fail = "return_non_zero"
+
+[tool.poe.tasks.patch]
+help = "Release a patch version"
+sequence = ["release:check", { ref = "release:run patch" }]
+
+[tool.poe.tasks.minor]
+help = "Release a minor version"
+sequence = ["release:check", { ref = "release:run minor" }]
+
+[tool.poe.tasks.major]
+help = "Release a major version"
+sequence = ["release:check", { ref = "release:run major" }]

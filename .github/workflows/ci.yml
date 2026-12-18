@@ -1,0 +1,58 @@
+name: CI
+permissions:
+  contents: write
+
+on:
+  push:
+    branches: master
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.12", "3.13"]
+    env:
+      FIX: ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v3
+
+      - name: Sync dependencies
+        run: uv sync --upgrade
+
+      - name: Lint
+        run: uv run poe ${{ env.FIX == 'true' && 'fix:lint' || 'lint' }}
+
+      - name: Typos
+        uses: coderaiser/typos.ai@v2
+
+      - name: Commit fixes
+        if: env.FIX == 'true'
+        continue-on-error: true
+        uses: EndBug/add-and-commit@v10
+        with:
+          fetch: --force
+          message: "chore: disc-cleaner: actions: lint ☘️"
+          pull: --rebase --autostash
+
+      - name: Test
+        run: uv run poe test
+
+      - name: Coverage
+        run: uv run poe coverage
+
+      - name: Coveralls
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13'
+        continue-on-error: true
+        uses: coverallsapp/github-action@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          file: coverage.lcov
+
+      - name: Type check
+        run: uv run poe types

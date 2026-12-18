@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.coverage
+coverage.lcov
+.venv/
+dist/
+*.egg-info/
+ruff_cache/
+.pytest_cache/
+.splin-cache.json
+uv.lock
+
+.ruff_cache/
+.coverage
