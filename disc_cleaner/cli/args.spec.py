@@ -6,8 +6,16 @@ from disc_cleaner.cli.args import USAGE, parse_args
 @test('args: defaults')
 def _(t):
     args = parse_args([])
-    actual = (args.help, args.version, args.dry_run, args.yes, args.config, args.error, args.mode)
-    expected = (False, False, False, False, None, None, 'clean')
+    actual = (
+        args.help,
+        args.version,
+        args.dry_run,
+        args.yes,
+        args.config,
+        args.error,
+        args.command,
+    )
+    expected = (False, False, False, False, None, None, None)
     t.deep_equal(actual, expected)
     t.end()
 
@@ -62,13 +70,19 @@ def _(t):
 
 @test('args: scan command')
 def _(t):
-    t.equal(parse_args(['scan']).mode, 'scan')
+    t.equal(parse_args(['scan']).command, 'scan')
     t.end()
 
 
 @test('args: clean command')
 def _(t):
-    t.equal(parse_args(['clean']).mode, 'clean')
+    t.equal(parse_args(['clean']).command, 'clean')
+    t.end()
+
+
+@test('args: ui command')
+def _(t):
+    t.equal(parse_args(['ui']).command, 'ui')
     t.end()
 
 
@@ -76,7 +90,7 @@ def _(t):
 def _(t):
     args = parse_args(['-n', 'scan', '--yes'])
     expected = (True, True, 'scan')
-    t.deep_equal((args.dry_run, args.yes, args.mode), expected)
+    t.deep_equal((args.dry_run, args.yes, args.command), expected)
     t.end()
 
 

@@ -1,0 +1,13 @@
+Screen { align: center top; overflow: hidden; }
+#frame, .window { width: 40; height: auto; border: double white; background: $surface; }
+ModalScreen { align: center middle; }
+Button { border: none; min-width: 0; height: 1; padding: 0; margin: 0 1 0 0; background: transparent; }
+Button:hover { text-style: reverse; }
+Button:focus { text-style: reverse; }
+Button:disabled { opacity: 40%; }
+#top, #buttons, .actions { height: 1; }
+#title, #modal-title { width: 1fr; text-style: bold; }
+#top Button { width: auto; }
+#body { min-height: 8; }
+.rule { height: 1; color: $text-muted; }
+OptionList { border: none; height: auto; background: transparent; }

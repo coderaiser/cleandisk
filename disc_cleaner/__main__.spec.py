@@ -2,6 +2,7 @@ import io
 import sys
 import tempfile
 from pathlib import Path
+from unittest import mock
 
 from tapify import test
 
@@ -65,6 +66,7 @@ def _run(argv, *, current='v2.0.0', answer='y', inject=None, config=True):
             'ask': lambda _prompt: answer,
             'variables': {'node_version': lambda: current},
             'free': _free,
+            'interactive': False,
         }
         options.update(inject or {})
         arguments = [*argv, '--config', str(root / 'mine.toml')] if config else argv
@@ -308,4 +310,81 @@ def _(t):
             (code, _has(stream.getvalue(), 'built-in defaults', 'Bun cache', 'Old Node versions')),
             expected,
         )
+    t.end()
+
+
+class _Apps:
+    """Stands in for `app.run()`: remembers the app and does not open a screen."""
+
+    def __init__(self):
+        self.apps = []
+
+    def __call__(self, app):
+        self.apps.append(app)
+
+
+def _ui_run(argv, *, interactive):
+    apps = _Apps()
+    result = _run(argv, inject={'interactive': interactive, 'run_app': apps})
+
+    return result, apps.apps
+
+
+@test('main: ui opens the full screen app with the config and its source')
+def _(t):
+    result, apps = _ui_run(['ui'], interactive=False)
+    session = apps[0].session
+    expected = (exit_codes.OK, 1, 3, True, False)
+    t.deep_equal(
+        (
+            result['code'],
+            len(apps),
+            session.paths,
+            session.source.endswith('mine.toml'),
+            session.dry,
+        ),
+        expected,
+    )
+    t.end()
+
+
+@test('main: ui with --dry-run opens a dry run session')
+def _(t):
+    _result, apps = _ui_run(['ui', '--dry-run'], interactive=False)
+    t.ok(apps[0].session.dry)
+    t.end()
+
+
+@test('main: no command on an interactive terminal opens the full screen app')
+def _(t):
+    _result, apps = _ui_run([], interactive=True)
+    result = len(apps)
+    t.equal(result, 1)
+    t.end()
+
+
+@test('main: no command in a pipe cleans in plain text')
+def _(t):
+    result, apps = _ui_run(['--dry-run'], interactive=False)
+    expected = (0, True)
+    t.deep_equal((len(apps), _has(result['out'], 'dry run')), expected)
+    t.end()
+
+
+@test('main: an explicit command wins on an interactive terminal')
+def _(t):
+    result, apps = _ui_run(['scan'], interactive=True)
+    expected = (0, True)
+    t.deep_equal((len(apps), _has(result['out'], 'Can free')), expected)
+    t.end()
+
+
+@test('main: ui without Textual says how to install it')
+def _(t):
+    with mock.patch.dict(sys.modules, {'disc_cleaner.tui.app': None}):
+        result, apps = _ui_run(['ui'], interactive=False)
+
+    expected = (exit_codes.FAIL, 0, True)
+    actual = (result['code'], len(apps), _has(result['out'], 'needs Textual', 'disc-cleaner[tui]'))
+    t.deep_equal(actual, expected)
     t.end()

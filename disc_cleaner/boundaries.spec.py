@@ -14,6 +14,8 @@ from tapify import test
 ROOT = Path(__file__).parent
 PREFIX = 'disc_cleaner'
 TERMINAL = ('curses', 'termios', 'tty', 'readline', 'pty', 'select')
+TOOLKIT = ('textual', 'rich')
+PURE_TUI = ('state.py', 'view.py', 'format.py', 'texts.py')
 
 
 def imported_modules(source):
@@ -40,12 +42,12 @@ def is_inside(module, name):
     return module == name or module.startswith(f'{name}.')
 
 
-def violations(package, forbidden, *, banned_calls=()):
+def violations(package, forbidden, *, banned_calls=(), only=None):
     """Files of `package` that import a forbidden module or call a banned function."""
     found = []
 
     for path in sorted((ROOT / package).rglob('*.py')):
-        if path.name.endswith('.spec.py'):
+        if path.name.endswith('.spec.py') or (only and path.name not in only):
             continue
 
         source = path.read_text(encoding='utf-8')
@@ -104,4 +106,29 @@ def _(t):
     result = violations('cli', forbidden)
     expected = []
     t.deep_equal(result, expected)
+    t.end()
+
+
+@test('boundaries: tui does not import the cli view or the wiring')
+def _(t):
+    forbidden = (f'{PREFIX}.cli', f'{PREFIX}.system', f'{PREFIX}.__main__', *TERMINAL)
+    result = violations('tui', forbidden)
+    expected = []
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('boundaries: the tui state, view, format and texts know no UI toolkit')
+def _(t):
+    forbidden = (*TOOLKIT, f'{PREFIX}.tui.app')
+    result = violations('tui', forbidden, banned_calls=('print', 'input'), only=PURE_TUI)
+    expected = []
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('boundaries: the pure tui files are all there')
+def _(t):
+    result = sorted(name for name in PURE_TUI if (ROOT / 'tui' / name).is_file())
+    t.deep_equal(result, sorted(PURE_TUI))
     t.end()

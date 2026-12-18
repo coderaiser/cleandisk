@@ -7,8 +7,9 @@ Free disk space. The paths to clean come from a config file.
 The current Node version is always kept.
 
 commands:
+  ui              full screen mode (default on a terminal)
   scan            list what can be removed, delete nothing
-  clean           remove it (default)
+  clean           remove it, in plain text (default in a pipe)
 
 options:
   -f, --config FILE  use this config (default: ~/.config/disc-cleaner/
@@ -30,7 +31,7 @@ FLAGS = {
     '--yes': 'yes',
 }
 CONFIG_FLAGS = ('-f', '--config')
-COMMANDS = ('scan', 'clean')
+COMMANDS = ('scan', 'clean', 'ui')
 
 
 @dataclass
@@ -42,10 +43,6 @@ class Args:
     command: str | None = None
     config: str | None = None
     error: str | None = None
-
-    @property
-    def mode(self):
-        return self.command or 'clean'
 
 
 def parse_args(argv):

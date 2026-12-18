@@ -21,30 +21,34 @@ nvm except the one in use, and clears the nvm cache.
 Install it globally and run `disc-cleaner` from any directory:
 
 ```sh
-uv tool install disc-cleaner
+uv tool install "disc-cleaner[tui]"
 ```
 
 Or:
 
 ```sh
-pipx install disc-cleaner
+pipx install "disc-cleaner[tui]"
 ```
 
 From a checkout of this repository:
 
 ```sh
-uv tool install .
+uv tool install ".[tui]"
 ```
 
+The `[tui]` extra adds [Textual](https://textual.textualize.io) for the full screen mode.
+Without it, `scan` and `clean` still work and the tool has no dependencies.
+
 `disc-clean` is a short alias of `disc-cleaner`. Python 3.11 or newer on Linux
-or macOS. No dependencies.
+or macOS.
 
 ## Usage
 
 ```sh
+disc-cleaner                 # full screen mode on a terminal, plain `clean` in a pipe
+disc-cleaner ui              # full screen mode
 disc-cleaner scan            # what can go? delete nothing
-disc-cleaner --dry-run       # run the clean steps without deleting
-disc-cleaner                 # scan, list, ask, then clean (same as `clean`)
+disc-cleaner clean --dry-run # run the clean steps without deleting
 disc-cleaner clean --yes     # clean without asking
 disc-cleaner scan -f my.toml # use your own list
 ```
@@ -59,8 +63,9 @@ Free disk space. The paths to clean come from a config file.
 The current Node version is always kept.
 
 commands:
+  ui              full screen mode (default on a terminal)
   scan            list what can be removed, delete nothing
-  clean           remove it (default)
+  clean           remove it, in plain text (default in a pipe)
 
 options:
   -f, --config FILE  use this config (default: ~/.config/disc-cleaner/
@@ -100,10 +105,10 @@ $ disc-cleaner scan
    💾 Can free: 9.4G in 10 files
 ```
 
-### `--dry-run`
+### `clean --dry-run`
 
 ```
-$ disc-cleaner --dry-run
+$ disc-cleaner clean --dry-run
 🧹  Disk cleaner
    🔍 dry run: nothing will be deleted
 
@@ -167,6 +172,254 @@ $ disc-cleaner --nope
 ❌ unknown option: --nope
 usage: disc-cleaner [command] [options]
 ...
+```
+
+## Full screen mode
+
+A 40 column screen in the style of the 90s system utilities: boxes, a title bar,
+buttons at the bottom, no command line. It fits a phone terminal. Mouse and keyboard both work.
+
+```sh
+disc-cleaner ui
+disc-cleaner ui --dry-run   # the same, but nothing is deleted
+```
+
+The flow:
+
+1. **Start**: shows how many paths the config holds. Press `Scan`.
+2. **Scan**: checks each path, one at a time. `Stop` ends it, `Resume` goes on.
+3. **Scan result**: the found items, each with a checkbox, a size and a file count.
+   A path that was not found is named in a short note, and is not a row.
+4. **Confirm**: says how many items and how many bytes. It cannot be undone.
+5. **Clean**: only the selected items. `[v]` done, `[*]` working, `[ ]` waiting.
+6. **Done**: the freed size and the free space before and after.
+
+| Key | Action |
+|-----|--------|
+| `S` | scan |
+| `C` | clean the selected items (asks first) |
+| `Up` `Down` `Space` | move, select or clear |
+| `Esc` | stop the running scan or clean |
+| `R` | resume |
+| `M` | menu |
+| `F1` | help |
+| `F2` | about |
+| `Q` `F10` | exit |
+
+The screens below are real: the tool was run in a 40 column terminal against a sandbox of sparse sample files.
+A window (Confirm, Menu, About) is drawn over the screen it opened from.
+
+Start:
+
+```
+╔══════════════════════════════════════╗
+║DISK CLEANER       [ Help ] [ About ] ║
+║──────────────────────────────────────║
+║Config: 3 paths loaded                ║
+║disk-clean.toml                       ║
+║                                      ║
+║Press SCAN to check disk              ║
+║for safe-to-remove files              ║
+║                                      ║
+║                                      ║
+║                                      ║
+║──────────────────────────────────────║
+║[ Scan ] [ Menu ] [ Exit ]            ║
+╚══════════════════════════════════════╝
+```
+
+Scan, running:
+
+```
+╔══════════════════════════════════════╗
+║SCANNING...        [ Help ] [ About ] ║
+║──────────────────────────────────────║
+║[+] Bun cache               7.7G     4║
+║[ ] Old Node versions      checking...║
+║    nvm cache                  pending║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║──────────────────────────────────────║
+║████████░░░░░░░░░░░░░░░░  33%         ║
+║──────────────────────────────────────║
+║[ Stop ]                              ║
+╚══════════════════════════════════════╝
+```
+
+Scan result:
+
+```
+╔══════════════════════════════════════╗
+║SCAN RESULT        [ Help ] [ About ] ║
+║──────────────────────────────────────║
+║[X] Bun cache               7.7G     4║
+║[X] Old Node versions       639M     3║
+║[X] nvm cache               931M     2║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║──────────────────────────────────────║
+║Sel: 3   Will free: 9.2G              ║
+║──────────────────────────────────────║
+║[ Clean ] [ Scan ] [ Menu ] [ Exit ]  ║
+╚══════════════════════════════════════╝
+```
+
+Confirm:
+
+```
+╔══════════════════════════════════════╗
+║SCAN RESULT        [ Help ] [ About ] ║
+║──────────────────────────────────────║
+║[X] Bun cache               7.7G     4║
+║[X] Old Node versions       639M     3║
+╔══════════════════════════════════════╗
+║CONFIRM CLEANUP                       ║
+║──────────────────────────────────────║
+║Remove 3 selected items?              ║
+║This will free about 9.2G.            ║
+║                                      ║
+║This cannot be undone.                ║
+║──────────────────────────────────────║
+║[ Yes, clean ] [ Cancel ]             ║
+╚══════════════════════════════════════╝
+╚══════════════════════════════════════╝
+```
+
+Clean, running:
+
+```
+╔══════════════════════════════════════╗
+║CLEANING...        [ Help ] [ About ] ║
+║──────────────────────────────────────║
+║[*] Bun cache                  7.7G...║
+║[ ] Old Node versions             639M║
+║[ ] nvm cache                     931M║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║──────────────────────────────────────║
+║██████████████░░░░░░░░░░  62%         ║
+║Freed: 5.7G / 9.2G   Elapsed:0:00     ║
+║──────────────────────────────────────║
+║[ Stop ]                              ║
+╚══════════════════════════════════════╝
+```
+
+Stopped:
+
+```
+╔══════════════════════════════════════╗
+║STOPPED            [ Help ] [ About ] ║
+║──────────────────────────────────────║
+║Cleanup stopped by user               ║
+║Completed: 0 of 3 items               ║
+║Freed: 5.7G / 9.2G                    ║
+║                                      ║
+║[*] Bun cache                  7.7G...║
+║[ ] Old Node versions             639M║
+║[ ] nvm cache                     931M║
+║                                      ║
+║──────────────────────────────────────║
+║[ Resume ] [ Menu ] [ Exit ]          ║
+╚══════════════════════════════════════╝
+```
+
+Done:
+
+```
+╔══════════════════════════════════════╗
+║DONE               [ Help ] [ About ] ║
+║──────────────────────────────────────║
+║[v] Bun cache                7.7G done║
+║[v] Old Node versions        639M done║
+║[v] nvm cache                931M done║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║──────────────────────────────────────║
+║████████████████████████ 100%         ║
+║Freed: 9.2G   Free: 12.3G->21.5G      ║
+║──────────────────────────────────────║
+║[ Scan again ] [ Menu ] [ Exit ]      ║
+╚══════════════════════════════════════╝
+```
+
+Help (`F1`) explains how it works:
+
+```
+╔══════════════════════════════════════╗
+║HELP                                  ║
+║──────────────────────────────────────║
+║HOW IT WORKS                          ║
+║                                      ║
+║1. SCAN reads the config and checks   ║
+║   each path. It changes nothing.     ║
+║2. Arrows move. Space selects.        ║
+║3. CLEAN removes the selected items.  ║
+║   You cannot undo this.              ║
+║4. STOP ends the work.                ║
+║   RESUME goes on where it stopped.   ║
+║                                      ║
+║KEYS                                  ║
+║ S Scan  C Clean  M Menu  Q Exit      ║
+║ Esc Stop  F1 Help  F2 About          ║
+║──────────────────────────────────────║
+║[ Close ]                             ║
+╚══════════════════════════════════════╝
+```
+
+About (`F2`) shows the version:
+
+```
+╔══════════════════════════════════════╗
+║DONE               [ Help ] [ About ] ║
+║──────────────────────────────────────║
+║[v] Bun cache                7.7G done║
+╔══════════════════════════════════════╗
+║ABOUT                                 ║
+║──────────────────────────────────────║
+║Disk Cleaner                          ║
+║Version 0.1.0                         ║
+║                                      ║
+║Frees disk space.                     ║
+║The paths come from the config.       ║
+║──────────────────────────────────────║
+║[ Close ]                             ║
+╚══════════════════════════════════════╝
+║[ Scan again ] [ Menu ] [ Exit ]      ║
+╚══════════════════════════════════════╝
+```
+
+Menu (`M`):
+
+```
+╔══════════════════════════════════════╗
+║DONE               [ Help ] [ About ] ║
+║──────────────────────────────────────║
+║[v] Bun cache                7.7G done║
+║[v] Old Node versions        639M done║
+║[v] nvm cache                931M done║
+╔══════════════════════════════════════╗
+║MENU                                  ║
+║──────────────────────────────────────║
+║ Scan                                 ║
+║ Config                               ║
+║ About                                ║
+║ Exit                                 ║
+╚══════════════════════════════════════╝
+║──────────────────────────────────────║
+║[ Scan again ] [ Menu ] [ Exit ]      ║
+╚══════════════════════════════════════╝
 ```
 
 ## Config
@@ -272,12 +525,17 @@ A spec (`boundaries.spec.py`) reads the imports and fails the build when a layer
 disc_cleaner/
   core/   logic: config, expand, scan, clean, sizes, variables. No output, no terminal.
   cli/    plain text view of core: args, console, report, commands.
+  tui/    full screen view of core, in three layers:
+            state.py    the session: scan, select, clean, stop, resume (no text, no toolkit)
+            view.py     session -> title, 38 column lines, buttons (pure functions)
+            app.py      Textual: draws a View, passes input to the session
   system.py, __main__.py   wire the layers together.
 ```
 
 `core` does not print, read the keyboard, or know that a screen exists.
-Any view (plain text today, full screen next) only calls `scan()` and `clean()`
-and draws what they return.
+A view only calls `scan()` and `clean()` and draws what they return.
+The full screen view never imports the plain text view, and only `tui/app.py` imports Textual.
+Textual is an optional extra, imported when you open the full screen mode.
 
 ## Development
 
