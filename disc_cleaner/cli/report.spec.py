@@ -54,7 +54,7 @@ def _(t):
         ui, stream = _ui()
         show_scan(ui, _result(Path(name)), 'my.toml')
         t.ok(_has(stream.getvalue(), 'C Cache', '15B', str(Path(name) / 'cache')))
-    t.end()
+        t.end()
 
 
 @test('report: show_scan: shows the config source and the total')
@@ -63,7 +63,7 @@ def _(t):
         ui, stream = _ui()
         show_scan(ui, _result(Path(name)), 'my.toml')
         t.ok(_has(stream.getvalue(), 'my.toml', 'Can free: 115B in 3 files'))
-    t.end()
+        t.end()
 
 
 @test('report: show_scan: names the version that stays')
@@ -72,7 +72,7 @@ def _(t):
         ui, stream = _ui()
         show_scan(ui, _result(Path(name)), 'x')
         t.ok(_has(stream.getvalue(), 'keeping v2'))
-    t.end()
+        t.end()
 
 
 @test('report: show_scan: missing and blocked targets say why')
@@ -81,7 +81,7 @@ def _(t):
         ui, stream = _ui()
         show_scan(ui, _result(Path(name)), 'x')
         t.ok(_has(stream.getvalue(), 'Gone', 'not found', 'Root', 'protected path'))
-    t.end()
+        t.end()
 
 
 @test('report: show_scan: a target without a resolvable path has no path line')
@@ -91,7 +91,7 @@ def _(t):
         ui, stream = _ui()
         show_scan(ui, scan(config, {}, Path(name), {}), 'x')
         t.ok(_has(stream.getvalue(), 'cannot be resolved'))
-    t.end()
+        t.end()
 
 
 @test('report: show_scan: fits a 30 column terminal')
@@ -100,7 +100,7 @@ def _(t):
         ui, stream = _ui(30)
         show_scan(ui, _result(Path(name)), 'a-very-long-config-file-name.toml')
         t.ok(all(len(line) <= 30 for line in stream.getvalue().splitlines()))
-    t.end()
+        t.end()
 
 
 @test('report: show_clean: removes what the scan found and returns the totals')
@@ -119,7 +119,7 @@ def _(t):
             ),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('report: show_clean: steps and freed lines')
@@ -137,7 +137,7 @@ def _(t):
                 '100.0%',
             )
         )
-    t.end()
+        t.end()
 
 
 @test('report: show_clean: dry run changes nothing')
@@ -155,7 +155,7 @@ def _(t):
             ),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('report: show_clean: skipped targets say why')
@@ -164,7 +164,7 @@ def _(t):
         ui, stream = _ui()
         show_clean(ui, _result(Path(name)), dry=True)
         t.ok(_has(stream.getvalue(), 'not found, skipping', 'protected path, skipping'))
-    t.end()
+        t.end()
 
 
 @test('report: show_clean: an entry that stays is reported')
@@ -181,7 +181,7 @@ def _(t):
             ),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('report: show_clean: a target with no size shows a full bar')
@@ -194,4 +194,4 @@ def _(t):
         ui, stream = _ui()
         show_clean(ui, scan(config, {'ROOT': name}, root / 'h', {}), dry=False)
         t.ok(_has(stream.getvalue(), '100.0%', 'freed 0B'))
-    t.end()
+        t.end()

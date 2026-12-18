@@ -108,14 +108,14 @@ def _(t):
         session = _session(Path(name))
         expected = (START, 5, 'cfg.toml')
         t.deep_equal((session.phase, session.paths, session.source), expected)
-    t.end()
+        t.end()
 
 
 @test('state: step does nothing before a scan')
 def _(t):
     with tempfile.TemporaryDirectory() as name:
         t.not_ok(_session(Path(name)).step())
-    t.end()
+        t.end()
 
 
 @test('state: start_scan checks the first path and queues the rest')
@@ -128,7 +128,7 @@ def _(t):
             (session.phase, _states(session.scan_rows)),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('state: one step scans one path')
@@ -142,7 +142,7 @@ def _(t):
             (busy, _states(session.scan_rows)),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('state: scan progress is the share of paths checked')
@@ -154,7 +154,7 @@ def _(t):
         session.step()
         expected = (0.4, 2, 5)
         t.deep_equal((session.progress, session.completed, session.total), expected)
-    t.end()
+        t.end()
 
 
 @test('state: a finished scan lists what was found')
@@ -171,7 +171,7 @@ def _(t):
             ),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('state: every found item starts selected')
@@ -183,7 +183,7 @@ def _(t):
             (session.selected_count, session.selected_size, session.can_clean),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('state: toggle clears and sets an item')
@@ -195,7 +195,7 @@ def _(t):
         session.toggle(0)
         expected = ((1, 20), 2)
         t.deep_equal((cleared, session.selected_count), expected)
-    t.end()
+        t.end()
 
 
 @test('state: toggle outside the list is ignored')
@@ -205,7 +205,7 @@ def _(t):
         session.toggle(9)
         session.toggle(-1)
         t.equal(session.selected_count, 2)
-    t.end()
+        t.end()
 
 
 @test('state: nothing selected means nothing to clean')
@@ -217,7 +217,7 @@ def _(t):
         session.begin_clean()
         expected = (False, RESULT)
         t.deep_equal((session.can_clean, session.phase), expected)
-    t.end()
+        t.end()
 
 
 @test('state: begin_clean starts at the first entry')
@@ -229,7 +229,7 @@ def _(t):
             (session.phase, _states(session.clean_rows), session.progress, session.free_before),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('state: a clean step removes one entry')
@@ -243,7 +243,7 @@ def _(t):
             (session.freed, (root / 'a/x').exists(), (root / 'a/y').exists(), session.progress),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('state: a finished clean frees everything that was selected')
@@ -263,7 +263,7 @@ def _(t):
             ),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('state: items that were not selected are not touched')
@@ -279,7 +279,7 @@ def _(t):
             ((root / 'b/n1').exists(), (root / 'a/x').exists(), session.freed),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('state: a dry run removes nothing and still counts')
@@ -289,7 +289,7 @@ def _(t):
         session = _finish(_cleaning(root, dry=True))
         expected = (True, 35, DONE)
         t.deep_equal(((root / 'a/x').exists(), session.freed, session.phase), expected)
-    t.end()
+        t.end()
 
 
 @test('state: an entry that stays is marked failed and not counted')
@@ -301,7 +301,7 @@ def _(t):
             (session.freed, _states(session.clean_rows), session.failed_count, session.phase),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('state: a clean of empty files uses the entry count for progress')
@@ -317,7 +317,7 @@ def _(t):
         session.step()
         expected = (0, 0.5)
         t.deep_equal((session.total_size, session.progress), expected)
-    t.end()
+        t.end()
 
 
 @test('state: stop during a scan, then resume where it stopped')
@@ -339,7 +339,7 @@ def _(t):
             (stopped, session.phase, len(session.scans)),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('state: stopped progress keeps the scan share')
@@ -351,7 +351,7 @@ def _(t):
         session.stop()
         expected = (0.2, SCANNING)
         t.deep_equal((session.progress, session.stopped_from), expected)
-    t.end()
+        t.end()
 
 
 @test('state: stop during a clean, then resume from the first unfinished entry')
@@ -369,7 +369,7 @@ def _(t):
             (stopped, session.phase, session.freed),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('state: stopped progress keeps the clean share')
@@ -379,7 +379,7 @@ def _(t):
         session.step()
         session.stop()
         t.equal(session.progress, 10 / 35)
-    t.end()
+        t.end()
 
 
 @test('state: stop and resume do nothing when no work runs')
@@ -390,7 +390,7 @@ def _(t):
         session.resume()
         expected = (START, None)
         t.deep_equal((session.phase, session.stopped_from), expected)
-    t.end()
+        t.end()
 
 
 @test('state: progress is zero at the start')
@@ -399,14 +399,14 @@ def _(t):
         session = _session(Path(name))
         expected = (0.0, 0)
         t.deep_equal((session.progress, session.elapsed), expected)
-    t.end()
+        t.end()
 
 
 @test('state: progress is zero while the user looks at the result')
 def _(t):
     with tempfile.TemporaryDirectory() as name:
         t.equal(_scanned(Path(name)).progress, 0.0)
-    t.end()
+        t.end()
 
 
 @test('state: elapsed time stops when the work ends')
@@ -422,7 +422,7 @@ def _(t):
         clock.now = 99
         expected = (4, 4)
         t.deep_equal((mid, session.elapsed), expected)
-    t.end()
+        t.end()
 
 
 @test('state: elapsed time does not count the pause')
@@ -438,7 +438,7 @@ def _(t):
         session.resume()
         clock.now = 53
         t.equal(session.elapsed, 5)
-    t.end()
+        t.end()
 
 
 @test('state: scan again starts from nothing')
@@ -450,7 +450,7 @@ def _(t):
         t.deep_equal(
             (session.phase, session.found, session.freed, session.selected_count), expected
         )
-    t.end()
+        t.end()
 
 
 @test('state: counts of finished clean items')
@@ -461,11 +461,11 @@ def _(t):
             session.step()
         expected = (1, 2)
         t.deep_equal((session.completed, session.total), expected)
-    t.end()
+        t.end()
 
 
 @test('state: total bytes to free')
 def _(t):
     with tempfile.TemporaryDirectory() as name:
         t.equal(_cleaning(Path(name)).total_size, 35)
-    t.end()
+        t.end()

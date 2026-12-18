@@ -38,7 +38,7 @@ def _(t):
         result = clean(_build(root, {'a': {'x': 10, 'y': 5}}))
         expected = ([], 15, ())
         t.deep_equal((_names(root, 'a'), result.freed, result.failed), expected)
-    t.end()
+        t.end()
 
 
 @test('clean: dry run removes nothing and reports what would be freed')
@@ -66,7 +66,7 @@ def _(t):
             ),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('clean: targets that are not ok are skipped')
@@ -77,7 +77,7 @@ def _(t):
         result = clean(scan(config, {'ROOT': str(root)}, root / 'home', {}))
         expected = ((), 0)
         t.deep_equal((result.targets, result.freed), expected)
-    t.end()
+        t.end()
 
 
 @test('clean: an entry that is still there is reported as failed and not counted')
@@ -90,7 +90,7 @@ def _(t):
             (result.freed, [entry.path.name for entry in result.failed]),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('clean: a dangling symlink that survives counts as failed')
@@ -106,7 +106,7 @@ def _(t):
             remove=_nothing,
         )
         t.equal(len(result.failed), 1)
-    t.end()
+        t.end()
 
 
 @test('clean: progress is reported before each entry and once at the end')
@@ -121,7 +121,7 @@ def _(t):
         clean(_build(root, {'a': {'x': 10, 'y': 5}}), progress=progress)
         expected = [('a', 'x', 0, 15), ('a', 'y', 10, 15), ('a', None, 15, 15)]
         t.deep_equal(events, expected)
-    t.end()
+        t.end()
 
 
 @test('clean: result totals are summed over targets')
@@ -131,7 +131,7 @@ def _(t):
         result = clean(_build(root, {'a': {'x': 1}, 'b': {'y': 2}}))
         expected = (3, 2)
         t.deep_equal((result.freed, result.targets[1].freed), expected)
-    t.end()
+        t.end()
 
 
 @test('clean: remove_path: file')
@@ -141,7 +141,7 @@ def _(t):
         file.write_text('x')
         remove_path(file)
         t.not_ok(file.exists())
-    t.end()
+        t.end()
 
 
 @test('clean: remove_path: directory tree')
@@ -152,7 +152,7 @@ def _(t):
         (directory / 'sub/f').write_text('x')
         remove_path(directory)
         t.not_ok(directory.exists())
-    t.end()
+        t.end()
 
 
 @test('clean: remove_path: a symlink to a directory is removed, not followed')
@@ -164,7 +164,7 @@ def _(t):
         (root / 'link').symlink_to(root / 'real')
         remove_path(root / 'link')
         t.not_ok((root / 'link').exists())
-    t.end()
+        t.end()
 
 
 @test('clean: remove_path: the target of a symlink is kept')
@@ -176,7 +176,7 @@ def _(t):
         (root / 'link').symlink_to(root / 'real')
         remove_path(root / 'link')
         t.ok((root / 'real/f').exists())
-    t.end()
+        t.end()
 
 
 @test('clean: remove_path: a missing path is fine')
@@ -184,7 +184,7 @@ def _(t):
     with tempfile.TemporaryDirectory() as name:
         remove_path(Path(name) / 'nope')
         t.pass_('no error')
-    t.end()
+        t.end()
 
 
 class _Locked:

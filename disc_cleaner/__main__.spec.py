@@ -273,7 +273,7 @@ def _(t):
         )
         expected = (exit_codes.CONFIG, True)
         t.deep_equal((code, _has(stream.getvalue(), 'cannot read')), expected)
-    t.end()
+        t.end()
 
 
 @test('main: an invalid config is an error')
@@ -285,7 +285,7 @@ def _(t):
         code = main(['scan', '--config', str(bad)], system=System(stream=stream, home=Path(name)))
         expected = (exit_codes.CONFIG, True)
         t.deep_equal((code, _has(stream.getvalue(), 'unknown key')), expected)
-    t.end()
+        t.end()
 
 
 @test('main: without --config the built-in config is used')
@@ -310,7 +310,7 @@ def _(t):
             (code, _has(stream.getvalue(), 'built-in defaults', 'Bun cache', 'Old Node versions')),
             expected,
         )
-    t.end()
+        t.end()
 
 
 class _Apps:

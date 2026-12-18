@@ -215,7 +215,7 @@ def _(t):
         text, source = _read(str(file), {}, Path(name))
         expected = (MINIMAL, str(file))
         t.deep_equal((text, source), expected)
-    t.end()
+        t.end()
 
 
 @test('config: read_config: explicit file is missing')
@@ -228,7 +228,7 @@ def _(t):
             t.ok(_has(str(error), 'cannot read', missing))
         else:
             t.fail('no error')
-    t.end()
+        t.end()
 
 
 @test('config: read_config: user config in ~/.config')
@@ -241,7 +241,7 @@ def _(t):
         result = _read(None, {}, home)
         expected = (MINIMAL, str(file))
         t.deep_equal(result, expected)
-    t.end()
+        t.end()
 
 
 @test('config: read_config: user config in XDG_CONFIG_HOME')
@@ -254,7 +254,7 @@ def _(t):
         result = _read(None, {'XDG_CONFIG_HOME': str(xdg)}, Path(name))
         expected = (MINIMAL, str(file))
         t.deep_equal(result, expected)
-    t.end()
+        t.end()
 
 
 @test('config: read_config: falls back to the built-in config')
@@ -263,7 +263,7 @@ def _(t):
         result = _read(None, {}, Path(name))
         expected = (default_config_text(), 'built-in defaults')
         t.deep_equal(result, expected)
-    t.end()
+        t.end()
 
 
 @test('config: read_config: a config in the current directory is never used')
@@ -271,7 +271,7 @@ def _(t):
     with tempfile.TemporaryDirectory() as name:
         (Path(name) / DEFAULT_NAME).write_text(MINIMAL)
         t.equal(_read(None, {}, Path(name))[1], 'built-in defaults')
-    t.end()
+        t.end()
 
 
 @test('config: load_config: parsed config and its source')
@@ -282,7 +282,7 @@ def _(t):
         config, source = load_config(str(file), {}, Path(name))
         expected = (['a'], str(file))
         t.deep_equal(([target.id for target in config.targets], source), expected)
-    t.end()
+        t.end()
 
 
 @test('config: load_config: an invalid config names its source')
@@ -296,4 +296,4 @@ def _(t):
             t.ok(_has(str(error), str(file), 'unknown key'))
         else:
             t.fail('no error')
-    t.end()
+        t.end()

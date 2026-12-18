@@ -109,7 +109,7 @@ def _(t):
             (view.title, view.body[0], view.footer, _buttons(view), _wide(view)),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('view: start shows the end of a long config path')
@@ -117,7 +117,7 @@ def _(t):
     with tempfile.TemporaryDirectory() as name:
         view = render(_session(Path(name)), 0)
         t.ok(any(line.rstrip().endswith('disk-clean.toml') and '…' in line for line in view.body))
-    t.end()
+        t.end()
 
 
 @test('view: start says when it is a dry run')
@@ -125,7 +125,7 @@ def _(t):
     with tempfile.TemporaryDirectory() as name:
         view = render(_session(Path(name), dry=True), 0)
         t.ok(any('Dry run' in line for line in view.body))
-    t.end()
+        t.end()
 
 
 @test('view: scanning marks done, current and pending paths')
@@ -146,7 +146,7 @@ def _(t):
             ),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('view: scanning shows one overall progress bar and a Stop button')
@@ -155,7 +155,7 @@ def _(t):
         view = render(_scan(_session(Path(name)), 2), 0)
         expected = (('█' * 12 + '░' * 12 + '  50%',), [('stop', 'Stop', True)])
         t.deep_equal((view.footer, _buttons(view)), expected)
-    t.end()
+        t.end()
 
 
 @test('view: scanning shows a path that was not found')
@@ -166,7 +166,7 @@ def _(t):
         t.deep_equal(
             (view.body[2].startswith('[-] Gone'), view.body[2].endswith('not found')), expected
         )
-    t.end()
+        t.end()
 
 
 @test('view: scanning shows a path that is blocked and one that is empty')
@@ -191,7 +191,7 @@ def _(t):
             ),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('view: result lists found items with a checkbox, size and file count')
@@ -208,7 +208,7 @@ def _(t):
             ),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('view: result names what was not found and what is blocked, once')
@@ -216,7 +216,7 @@ def _(t):
     with tempfile.TemporaryDirectory() as name:
         text = '\n'.join(render(_result(Path(name)), 0).body)
         t.ok(all(word in text for word in ('Not found: Gone', 'Blocked: Root')))
-    t.end()
+        t.end()
 
 
 @test('view: result footer shows the selection and the size to free')
@@ -235,14 +235,14 @@ def _(t):
             (view.footer, _buttons(view)),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('view: result marks the cursor row')
 def _(t):
     with tempfile.TemporaryDirectory() as name:
         t.equal(render(_result(Path(name)), 1).cursor, 1)
-    t.end()
+        t.end()
 
 
 @test('view: result shows a cleared checkbox')
@@ -253,7 +253,7 @@ def _(t):
         view = render(session, 0)
         expected = (True, ('Sel: 1   Will free: 20B',))
         t.deep_equal((view.body[0].startswith('[ ] Bun cache'), view.footer), expected)
-    t.end()
+        t.end()
 
 
 @test('view: result with nothing selected disables Clean')
@@ -264,7 +264,7 @@ def _(t):
         session.toggle(1)
         expected = ('clean', 'Clean', False)
         t.deep_equal(_buttons(render(session, 0))[0], expected)
-    t.end()
+        t.end()
 
 
 @test('view: result with nothing found says so and has no cursor')
@@ -280,7 +280,7 @@ def _(t):
         view = render(_scan(session), 0)
         expected = ('Nothing to clean.', None)
         t.deep_equal((view.body[0].strip(), view.cursor), expected)
-    t.end()
+        t.end()
 
 
 @test('view: confirm lines state the count, the size and that it cannot be undone')
@@ -297,14 +297,14 @@ def _(t):
             lines,
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('view: confirm lines for a dry run')
 def _(t):
     with tempfile.TemporaryDirectory() as name:
         t.equal(confirm_lines(_result(Path(name), dry=True))[-1], 'Dry run: nothing is deleted.')
-    t.end()
+        t.end()
 
 
 @test('view: confirm lines for one item')
@@ -313,7 +313,7 @@ def _(t):
         session = _result(Path(name))
         session.toggle(1)
         t.equal(confirm_lines(session)[0], 'Remove 1 selected item?')
-    t.end()
+        t.end()
 
 
 @test('view: cleaning shows done, active and queued items')
@@ -331,7 +331,7 @@ def _(t):
             ),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('view: cleaning shows a queued item without a state word')
@@ -343,7 +343,7 @@ def _(t):
             (view.body[1].startswith('[ ] Old Node'), view.body[1].endswith(' 20B'), _wide(view)),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('view: cleaning shows progress, freed size and elapsed time')
@@ -355,7 +355,7 @@ def _(t):
             (view.footer[0].endswith('  43%'), view.footer[1], _buttons(view)),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('view: done shows every item finished and the free space before and after')
@@ -379,7 +379,7 @@ def _(t):
             ),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('view: done shows an item that could not be removed')
@@ -395,7 +395,7 @@ def _(t):
             ),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('view: stopped during a clean')
@@ -423,7 +423,7 @@ def _(t):
             ),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('view: stopped during a scan')
@@ -442,7 +442,7 @@ def _(t):
             ),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('view: result with every path found has no notes')
@@ -458,4 +458,4 @@ def _(t):
         view = render(_scan(session), 0)
         result = len(view.body)
         t.equal(result, 1)
-    t.end()
+        t.end()

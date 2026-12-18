@@ -37,7 +37,7 @@ def _(t):
         names = [(entry.path.name, entry.size) for entry in result.entries]
         expected = (OK, [('a', 10), ('b', 20)], 30)
         t.deep_equal((result.status, names, result.size), expected)
-    t.end()
+        t.end()
 
 
 @test('scan: ok result has no reason and the path')
@@ -48,7 +48,7 @@ def _(t):
         result = _scan(_target(), root)
         expected = ('', root / 'dir', True)
         t.deep_equal((result.reason, result.path, result.ok), expected)
-    t.end()
+        t.end()
 
 
 @test('scan: an empty directory is ok and has no size')
@@ -59,7 +59,7 @@ def _(t):
         result = _scan(_target(), root)
         expected = (OK, (), 0)
         t.deep_equal((result.status, result.entries, result.size), expected)
-    t.end()
+        t.end()
 
 
 @test('scan: literal keep names are excluded')
@@ -73,7 +73,7 @@ def _(t):
             ([entry.path.name for entry in result.entries], result.kept),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('scan: a variable in keep is resolved and must exist in the directory')
@@ -87,7 +87,7 @@ def _(t):
             ([entry.path.name for entry in result.entries], result.kept),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('scan: a variable that is not in the directory blocks the target')
@@ -101,7 +101,7 @@ def _(t):
             (result.status, result.entries, _has(result.reason, 'v9', 'not in')),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('scan: a variable with an empty value blocks the target')
@@ -112,7 +112,7 @@ def _(t):
         result = _scan(_target(keep=('{current}',)), root, variables={'current': lambda: ''})
         expected = (BLOCKED, True)
         t.deep_equal((result.status, _has(result.reason, '{current}')), expected)
-    t.end()
+        t.end()
 
 
 @test('scan: an unknown variable blocks the target')
@@ -123,7 +123,7 @@ def _(t):
         result = _scan(_target(keep=('{nope}',)), root)
         expected = (BLOCKED, True)
         t.deep_equal((result.status, _has(result.reason, '{nope}')), expected)
-    t.end()
+        t.end()
 
 
 @test('scan: a variable is not evaluated for a missing directory')
@@ -139,7 +139,7 @@ def _(t):
         result = _scan(_target(keep=('{current}',)), Path(name), variables={'current': current})
         expected = (MISSING, [])
         t.deep_equal((result.status, calls), expected)
-    t.end()
+        t.end()
 
 
 @test('scan: missing directory')
@@ -152,7 +152,7 @@ def _(t):
             (result.status, result.reason, result.path, result.ok, result.size),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('scan: a path that cannot be resolved is missing')
@@ -161,7 +161,7 @@ def _(t):
         result = _scan(_target(), Path(name), env={})
         expected = (MISSING, None)
         t.deep_equal((result.status, result.path), expected)
-    t.end()
+        t.end()
 
 
 @test('scan: the first existing candidate wins')
@@ -171,7 +171,7 @@ def _(t):
         _tree(root, {'second/a': 1})
         target = _target(paths=('$ROOT/first', '$UNSET/x', '$ROOT/second'))
         t.equal(_scan(target, root).path, root / 'second')
-    t.end()
+        t.end()
 
 
 @test('scan: with no existing candidate the first resolvable one is reported')
@@ -180,7 +180,7 @@ def _(t):
         root = Path(name)
         target = _target(paths=('$UNSET/x', '$ROOT/first', '$ROOT/second'))
         t.equal(_scan(target, root).path, root / 'first')
-    t.end()
+        t.end()
 
 
 @test('scan: the filesystem root is protected')
@@ -189,7 +189,7 @@ def _(t):
         result = _scan(_target(paths=('/',)), Path(name))
         expected = (BLOCKED, True)
         t.deep_equal((result.status, _has(result.reason, 'protected')), expected)
-    t.end()
+        t.end()
 
 
 @test('scan: the home directory is protected')
@@ -200,7 +200,7 @@ def _(t):
         result = _scan(_target(paths=('~',)), root, home=root / 'home', env={})
         expected = (BLOCKED, True)
         t.deep_equal((result.status, _has(result.reason, 'protected')), expected)
-    t.end()
+        t.end()
 
 
 @test('scan: a parent of the home directory is protected')
@@ -211,7 +211,7 @@ def _(t):
         result = _scan(_target(), root, home=root / 'dir/home')
         expected = (BLOCKED, True)
         t.deep_equal((result.status, _has(result.reason, 'protected')), expected)
-    t.end()
+        t.end()
 
 
 @test('scan: a directory inside the home directory is allowed')
@@ -221,7 +221,7 @@ def _(t):
         (root / 'home/cache').mkdir(parents=True)
         result = _scan(_target(paths=('~/cache',)), root, home=root / 'home', env={})
         t.equal(result.status, OK)
-    t.end()
+        t.end()
 
 
 @test('scan: scan walks every target in order and totals only the ok ones')
@@ -238,7 +238,7 @@ def _(t):
             ([item.target.id for item in result.targets], result.size, result.blocked),
             expected,
         )
-    t.end()
+        t.end()
 
 
 @test('scan: blocked lists the blocked targets')
@@ -249,7 +249,7 @@ def _(t):
         result = scan(config, {}, root, {})
         expected = ['t']
         t.deep_equal([item.target.id for item in result.blocked], expected)
-    t.end()
+        t.end()
 
 
 @test('scan: entries and the target carry the number of files')
@@ -260,4 +260,4 @@ def _(t):
         result = _scan(_target(), root)
         expected = ([2, 1], 3)
         t.deep_equal(([entry.count for entry in result.entries], result.count), expected)
-    t.end()
+        t.end()

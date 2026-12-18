@@ -42,7 +42,7 @@ def _(t):
         result = measure(file)
         expected = (5, 1)
         t.deep_equal(result, expected)
-    t.end()
+        t.end()
 
 
 @test('sizes: measure: directory sums nested files')
@@ -55,7 +55,7 @@ def _(t):
         result = measure(root)
         expected = (5, 2)
         t.deep_equal(result, expected)
-    t.end()
+        t.end()
 
 
 @test('sizes: measure: symlink is not followed')
@@ -68,7 +68,7 @@ def _(t):
         size, count = measure(link)
         expected = (True, 1)
         t.deep_equal((size < 1000, count), expected)
-    t.end()
+        t.end()
 
 
 @test('sizes: measure: missing path is empty')
@@ -77,7 +77,7 @@ def _(t):
         result = measure(Path(name) / 'nope')
         expected = (0, 0)
         t.deep_equal(result, expected)
-    t.end()
+        t.end()
 
 
 @test('sizes: disk_free: positive number of bytes')
