@@ -1182,3 +1182,137 @@ def _(t):
 
     t.equal(result, 'ABOUT')
     t.end()
+
+
+@test('app: a press on Scan, without a release, starts the scan')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.mouse_down('#scan')
+
+        return phase(app)
+
+    result = drive(scenario, interval=60)
+
+    t.equal(result, SCANNING)
+    t.end()
+
+
+@test('app: a press on Help, without a release, opens the Help window')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.mouse_down('#help')
+        await pilot.pause()
+
+        return text(app, '#modal-title')
+
+    result = drive(scenario)
+
+    t.equal(result, 'HELP')
+    t.end()
+
+
+@test('app: a press on Close, without a release, closes the window')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('f2')
+        await pilot.pause()
+        await pilot.mouse_down('#close')
+        await pilot.pause()
+
+        return len(app.screen_stack)
+
+    result = drive(scenario)
+
+    t.equal(result, 1)
+    t.end()
+
+
+@test('app: a press on a row, without a release, selects it')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+        await pilot.mouse_down('#body', offset=(3, 0))
+
+        return app.session.selected_count
+
+    result = drive(scenario)
+
+    t.equal(result, 1)
+    t.end()
+
+
+@test('app: a press on a Menu item, without a release, runs it')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('m')
+        await pilot.pause()
+        await pilot.mouse_down('#menu', offset=(2, 1))
+        await pilot.pause()
+
+        return text(app, '#modal-title')
+
+    result = drive(scenario)
+
+    t.equal(result, 'CONFIG')
+    t.end()
+
+
+@test('app: a full click on a row still toggles it once')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+        await pilot.click('#body', offset=(3, 0))
+
+        return app.session.selected_count
+
+    result = drive(scenario)
+
+    t.equal(result, 1)
+    t.end()
+
+
+@test('app: a full click on Scan presses it once')
+def _(t):
+    async def scenario(app, pilot, root):
+        presses = []
+        app.session.start_scan = lambda: presses.append(1)
+        await pilot.click('#scan')
+
+        return presses
+
+    result = drive(scenario, interval=60)
+    expected = [1]
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: a press that slides off the button before the release still works')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.mouse_down('#scan')
+        await pilot.mouse_up('#exit')
+
+        return phase(app)
+
+    result = drive(scenario, interval=60)
+
+    t.equal(result, SCANNING)
+    t.end()
+
+
+@test('app: a press beside the Menu items does nothing')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('m')
+        await pilot.pause()
+        await pilot.mouse_down('#menu', offset=(0, 1))
+        await pilot.pause()
+
+        return (len(app.screen_stack), phase(app))
+
+    result = drive(scenario)
+    expected = (2, START)
+
+    t.deep_equal(result, expected)
+    t.end()

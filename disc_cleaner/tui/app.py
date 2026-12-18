@@ -42,8 +42,32 @@ def _caption(label):
     return Text(f'[ {label} ]')
 
 
+class TapButton(Button):
+    """A button that acts on the press. A tap on a phone may never send the release."""
+
+    def on_mouse_down(self, event):
+        event.stop()
+        self.press()
+
+    def on_click(self, event):
+        event.stop()
+        event.prevent_default()
+
+
+class TapOptionList(OptionList):
+    """A list that picks the item on the press, for the same reason."""
+
+    def on_mouse_down(self, event):
+        event.stop()
+        option = event.style.meta.get('option')
+
+        if option is not None:
+            self.highlighted = option
+            self.action_select()
+
+
 def _button(label, button_id):
-    button = Button(_caption(label), id=button_id, compact=True)
+    button = TapButton(_caption(label), id=button_id, compact=True)
     _fit_label(button, button.label)
 
     return button
@@ -73,7 +97,7 @@ class Body(Static):
 
         self.update(text)
 
-    def on_click(self, event):
+    def on_mouse_down(self, event):
         self.post_message(self.RowClicked(event.y))
 
 
@@ -159,7 +183,7 @@ class MenuModal(Window):
         with Vertical(classes='window'):
             yield Static(Text('MENU'), id='modal-title')
             yield Static(RULE, classes='rule')
-            yield OptionList(*[Text(label) for _key, label in MENU], id='menu')
+            yield TapOptionList(*[Text(label) for _key, label in MENU], id='menu')
 
     def on_mount(self):
         self.query_one('#menu', OptionList).highlighted = 0
