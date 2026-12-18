@@ -3,7 +3,7 @@ from pathlib import Path
 
 from tapify import test
 
-from disc_cleaner.sizes import disk_free, human, path_size
+from disc_cleaner.core.sizes import disk_free, human, measure
 
 
 @test('sizes: human: bytes have no fraction')
@@ -34,44 +34,49 @@ def _(t):
     t.end()
 
 
-@test('sizes: path_size: file')
+@test('sizes: measure: file')
 def _(t):
     with tempfile.TemporaryDirectory() as name:
         file = Path(name) / 'a.txt'
         file.write_text('hello')
-        result = path_size(file)
-        t.equal(result, 5)
+        result = measure(file)
+        expected = (5, 1)
+        t.deep_equal(result, expected)
     t.end()
 
 
-@test('sizes: path_size: directory sums nested files')
+@test('sizes: measure: directory sums nested files')
 def _(t):
     with tempfile.TemporaryDirectory() as name:
         root = Path(name)
         (root / 'a/b').mkdir(parents=True)
         (root / 'a/one').write_text('123')
         (root / 'a/b/two').write_text('45')
-        result = path_size(root)
-        t.equal(result, 5)
+        result = measure(root)
+        expected = (5, 2)
+        t.deep_equal(result, expected)
     t.end()
 
 
-@test('sizes: path_size: symlink is not followed')
+@test('sizes: measure: symlink is not followed')
 def _(t):
     with tempfile.TemporaryDirectory() as name:
         root = Path(name)
         (root / 'big').write_text('x' * 1000)
         link = root / 'link'
         link.symlink_to(root / 'big')
-        t.ok(path_size(link) < 1000)
+        size, count = measure(link)
+        expected = (True, 1)
+        t.deep_equal((size < 1000, count), expected)
     t.end()
 
 
-@test('sizes: path_size: missing path is zero')
+@test('sizes: measure: missing path is empty')
 def _(t):
     with tempfile.TemporaryDirectory() as name:
-        result = path_size(Path(name) / 'nope')
-        t.equal(result, 0)
+        result = measure(Path(name) / 'nope')
+        expected = (0, 0)
+        t.deep_equal(result, expected)
     t.end()
 
 

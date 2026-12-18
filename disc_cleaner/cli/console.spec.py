@@ -2,7 +2,7 @@ import io
 
 from tapify import test
 
-from disc_cleaner.ui import Ui, bar_line, columns, short, use_color
+from disc_cleaner.cli.console import Ui, bar_line, columns, short, use_color
 
 
 def _ui(*, color=False, columns=80):

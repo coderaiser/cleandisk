@@ -9,6 +9,24 @@ from disc_cleaner import __version__, exit_codes
 from disc_cleaner.__main__ import main
 from disc_cleaner.system import System
 
+CONFIG = """
+[[target]]
+id = "bun"
+title = "Bun cache"
+path = "$BUN"
+
+[[target]]
+id = "node"
+title = "Old Node"
+path = "$NVM/versions/node"
+keep = ["{node_version}"]
+
+[[target]]
+id = "nvm"
+title = "nvm cache"
+path = "$NVM/.cache"
+"""
+
 
 def _setup(root):
     bun = root / 'bun'
@@ -22,7 +40,9 @@ def _setup(root):
         (nvm / 'versions/node' / version).mkdir(parents=True)
         (nvm / 'versions/node' / version / 'node').write_bytes(b'x' * 100)
 
-    return {'NVM_DIR': str(nvm), 'BUN_INSTALL_CACHE_DIR': str(bun)}
+    (root / 'mine.toml').write_text(CONFIG)
+
+    return {'BUN': str(bun), 'NVM': str(nvm)}
 
 
 def _free(_path):
@@ -33,7 +53,7 @@ def _has(text, *needles):
     return all(needle in text for needle in needles)
 
 
-def _run(argv, *, current='v2.0.0', answer='y', inject=None):
+def _run(argv, *, current='v2.0.0', answer='y', inject=None, config=True):
     with tempfile.TemporaryDirectory() as name:
         root = Path(name)
         env = _setup(root)
@@ -43,19 +63,20 @@ def _run(argv, *, current='v2.0.0', answer='y', inject=None):
             'home': root,
             'stream': stream,
             'ask': lambda _prompt: answer,
-            'node_version': lambda _path: current,
+            'variables': {'node_version': lambda: current},
             'free': _free,
         }
         options.update(inject or {})
-        code = main(argv, system=System(**options))
-        versions = Path(env['NVM_DIR']) / 'versions/node'
+        arguments = [*argv, '--config', str(root / 'mine.toml')] if config else argv
+        code = main(arguments, system=System(**options))
+        versions = Path(env['NVM']) / 'versions/node'
 
         return {
             'code': code,
             'out': stream.getvalue(),
             'versions': sorted(path.name for path in versions.iterdir()),
-            'bun': sorted(path.name for path in Path(env['BUN_INSTALL_CACHE_DIR']).iterdir()),
-            'nvm': sorted(path.name for path in (Path(env['NVM_DIR']) / '.cache').iterdir()),
+            'bun': sorted(path.name for path in Path(env['BUN']).iterdir()),
+            'nvm': sorted(path.name for path in (Path(env['NVM']) / '.cache').iterdir()),
         }
 
 
@@ -68,7 +89,7 @@ def _raise(error):
 
 @test('main: --help prints usage')
 def _(t):
-    result = _run(['--help'])
+    result = _run(['--help'], config=False)
     expected = (exit_codes.OK, True)
     t.deep_equal((result['code'], _has(result['out'], 'usage: disc-cleaner')), expected)
     t.end()
@@ -76,13 +97,13 @@ def _(t):
 
 @test('main: -h prints usage')
 def _(t):
-    t.ok(_has(_run(['-h'])['out'], '--dry-run'))
+    t.ok(_has(_run(['-h'], config=False)['out'], '--dry-run'))
     t.end()
 
 
 @test('main: --version prints the version')
 def _(t):
-    result = _run(['--version'])
+    result = _run(['--version'], config=False)
     expected = (exit_codes.OK, f'v{__version__}\n')
     t.deep_equal((result['code'], result['out']), expected)
     t.end()
@@ -90,7 +111,7 @@ def _(t):
 
 @test('main: -c prints the version')
 def _(t):
-    t.equal(_run(['-c'])['out'], f'v{__version__}\n')
+    t.equal(_run(['-c'], config=False)['out'], f'v{__version__}\n')
     t.end()
 
 
@@ -112,12 +133,37 @@ def _(t):
 
 @test('main: unknown option is an error')
 def _(t):
-    result = _run(['--nope'])
+    result = _run(['--nope'], config=False)
     expected = (exit_codes.INVALID_OPTION, True)
     t.deep_equal(
         (result['code'], _has(result['out'], 'unknown option: --nope', 'usage:')),
         expected,
     )
+    t.end()
+
+
+@test('main: scan lists the targets and deletes nothing')
+def _(t):
+    result = _run(['scan'])
+    expected = (exit_codes.OK, ['v1.0.0', 'v2.0.0'], ['pkg'], ['tar'], True)
+    t.deep_equal(
+        (
+            result['code'],
+            result['versions'],
+            result['bun'],
+            result['nvm'],
+            _has(result['out'], 'Bun cache', 'Old Node', 'Can free: 300B'),
+        ),
+        expected,
+    )
+    t.end()
+
+
+@test('main: scan reports a blocked target with exit code 1')
+def _(t):
+    result = _run(['scan'], current='v9.9.9')
+    expected = (exit_codes.FAIL, True)
+    t.deep_equal((result['code'], _has(result['out'], 'v9.9.9 is not in')), expected)
     t.end()
 
 
@@ -177,10 +223,7 @@ def _(t):
 def _(t):
     result = _run([], inject={'ask': _raise(EOFError())})
     expected = (['v1.0.0', 'v2.0.0'], True)
-    t.deep_equal(
-        (result['versions'], _has(result['out'], 'cancelled')),
-        expected,
-    )
+    t.deep_equal((result['versions'], _has(result['out'], 'cancelled')), expected)
     t.end()
 
 
@@ -188,36 +231,81 @@ def _(t):
 def _(t):
     result = _run([], inject={'ask': _raise(KeyboardInterrupt())})
     expected = (exit_codes.INTERRUPTED, True)
-    t.deep_equal(
-        (result['code'], _has(result['out'], 'interrupted')),
-        expected,
-    )
+    t.deep_equal((result['code'], _has(result['out'], 'interrupted')), expected)
     t.end()
 
 
-@test('main: unknown current node version aborts and deletes nothing')
+@test('main: a blocked target is skipped, the others are cleaned, exit code is 1')
 def _(t):
-    result = _run(['--yes'], current=None)
-    expected = (exit_codes.FAIL, ['v1.0.0', 'v2.0.0'], ['pkg'], True)
+    result = _run(['--yes'], current='v9.9.9')
+    expected = (exit_codes.FAIL, ['v1.0.0', 'v2.0.0'], [], [])
     t.deep_equal(
-        (
-            result['code'],
-            result['versions'],
-            result['bun'],
-            _has(result['out'], 'Cannot detect the current nvm Node version'),
-        ),
+        (result['code'], result['versions'], result['bun'], result['nvm']),
         expected,
     )
     t.end()
 
 
-@test('main: nvm without versions skips the node step')
+def _keep_everything(_path):
+    return None
+
+
+@test('main: an entry that cannot be removed gives exit code 1')
+def _(t):
+    result = _run(['--yes'], inject={'remove': _keep_everything})
+    expected = (exit_codes.FAIL, ['pkg'], True)
+    t.deep_equal(
+        (result['code'], result['bun'], _has(result['out'], 'could not remove pkg')),
+        expected,
+    )
+    t.end()
+
+
+@test('main: a missing config file is an error')
 def _(t):
     with tempfile.TemporaryDirectory() as name:
         stream = io.StringIO()
-        env = {'NVM_DIR': str(Path(name) / 'none'), 'BUN_INSTALL_CACHE_DIR': str(Path(name) / 'b')}
-        system = System(env=env, home=Path(name), stream=stream, free=_free)
-        code = main(['--yes'], system=system)
+        code = main(
+            ['scan', '--config', str(Path(name) / 'no.toml')],
+            system=System(stream=stream, home=Path(name)),
+        )
+        expected = (exit_codes.CONFIG, True)
+        t.deep_equal((code, _has(stream.getvalue(), 'cannot read')), expected)
+    t.end()
+
+
+@test('main: an invalid config is an error')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        bad = Path(name) / 'bad.toml'
+        bad.write_text('foo = 1')
+        stream = io.StringIO()
+        code = main(['scan', '--config', str(bad)], system=System(stream=stream, home=Path(name)))
+        expected = (exit_codes.CONFIG, True)
+        t.deep_equal((code, _has(stream.getvalue(), 'unknown key')), expected)
+    t.end()
+
+
+@test('main: without --config the built-in config is used')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        root = Path(name)
+        env = _setup(root)
+        env.update(
+            {'BUN_INSTALL_CACHE_DIR': env['BUN'], 'NVM_DIR': env['NVM'], 'XDG_CONFIG_HOME': name}
+        )
+        stream = io.StringIO()
+        system = System(
+            env=env,
+            home=root,
+            stream=stream,
+            variables={'node_version': lambda: 'v2.0.0'},
+            free=_free,
+        )
+        code = main(['scan'], system=system)
         expected = (exit_codes.OK, True)
-        t.deep_equal((code, _has(stream.getvalue(), 'not found, skipping')), expected)
+        t.deep_equal(
+            (code, _has(stream.getvalue(), 'built-in defaults', 'Bun cache', 'Old Node versions')),
+            expected,
+        )
     t.end()

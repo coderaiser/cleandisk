@@ -3,8 +3,9 @@ import sys
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from disc_cleaner.sizes import disk_free
-from disc_cleaner.steps import current_node_version
+from disc_cleaner.core.clean import remove_path
+from disc_cleaner.core.sizes import disk_free
+from disc_cleaner.core.variables import default_variables
 
 
 class System(NamedTuple):
@@ -14,5 +15,6 @@ class System(NamedTuple):
     home: Path = Path.home()
     stream: Any = sys.stdout
     ask: Any = input
-    node_version: Any = current_node_version
+    variables: Any = default_variables()
     free: Any = disk_free
+    remove: Any = remove_path

@@ -20,21 +20,26 @@ def human(size):
     return f'{value:.1f}T'
 
 
-def path_size(path):
-    """Bytes used by a file, a symlink or a directory tree. Symlinks are not followed."""
+def measure(path):
+    """Return (bytes, files) of a file, a symlink or a directory tree.
+
+    A symlink counts as one file and is not followed.
+    """
     path = Path(path)
 
     if path.is_symlink() or path.is_file():
-        return path.lstat().st_size
+        return path.lstat().st_size, 1
 
-    total = 0
+    size = 0
+    count = 0
 
     for root, _dirs, files in os.walk(path):
         for name in files:
             with contextlib.suppress(OSError):
-                total += (Path(root) / name).lstat().st_size
+                size += (Path(root) / name).lstat().st_size
+                count += 1
 
-    return total
+    return size, count
 
 
 def disk_free(path):

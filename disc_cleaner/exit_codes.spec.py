@@ -21,6 +21,12 @@ def _(t):
     t.end()
 
 
+@test('exit_codes: CONFIG is 3')
+def _(t):
+    t.equal(exit_codes.CONFIG, 3)
+    t.end()
+
+
 @test('exit_codes: INTERRUPTED is 130')
 def _(t):
     t.equal(exit_codes.INTERRUPTED, 130)

@@ -1,0 +1,58 @@
+# disk-clean.toml: the paths disc-cleaner may delete.
+#
+# Every [[target]] is a directory. The tool removes what is INSIDE it and keeps
+# the directory. Put only caches and other reproducible data here.
+#
+#   id           unique name, used by the tool to select a target
+#   title        name on screen
+#   path         one path, or a list of candidates: the first existing one is used
+#                supports ~, $NAME and ${NAME}; a candidate with an unset variable is skipped
+#   keep         names inside the directory that must stay
+#                "{node_version}" is the version `node -v` prints; the target is
+#                blocked when it is not found inside the directory
+#   icon         short mark for the plain CLI (optional)
+#   description  one line shown by the tool (optional)
+#
+# A typo in a key is an error. The tool never ignores a key it does not know.
+#
+# To use your own list, save it as ~/.config/disc-cleaner/disk-clean.toml
+# or pass --config FILE.
+
+[[target]]
+id = "bun-cache"
+title = "Bun cache"
+icon = "🍞"
+description = "Packages Bun downloaded. Bun downloads them again when needed."
+path = [
+    "$BUN_INSTALL_CACHE_DIR",
+    "$BUN_INSTALL/install/cache",
+    "~/.bun/install/cache",
+    "~/.local/share/bun/install/cache",
+]
+
+[[target]]
+id = "node-versions"
+title = "Old Node versions"
+icon = "🟢"
+description = "Node versions installed by nvm, except the one in use."
+path = ["$NVM_DIR/versions/node", "~/.nvm/versions/node"]
+keep = ["{node_version}"]
+
+[[target]]
+id = "nvm-cache"
+title = "nvm cache"
+icon = "📦"
+description = "Archives and sources nvm downloaded."
+path = ["$NVM_DIR/.cache", "~/.nvm/.cache"]
+
+# More safe targets, remove the # to enable:
+#
+# [[target]]
+# id = "npm-cache"
+# title = "npm cache"
+# path = "~/.npm/_cacache"
+#
+# [[target]]
+# id = "playwright"
+# title = "Playwright browsers"
+# path = "~/.cache/ms-playwright"

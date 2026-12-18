@@ -1,0 +1,151 @@
+from tapify import test
+
+from disc_cleaner.cli.args import USAGE, parse_args
+
+
+@test('args: defaults')
+def _(t):
+    args = parse_args([])
+    actual = (args.help, args.version, args.dry_run, args.yes, args.config, args.error, args.mode)
+    expected = (False, False, False, False, None, None, 'clean')
+    t.deep_equal(actual, expected)
+    t.end()
+
+
+@test('args: -h')
+def _(t):
+    t.ok(parse_args(['-h']).help)
+    t.end()
+
+
+@test('args: --help')
+def _(t):
+    t.ok(parse_args(['--help']).help)
+    t.end()
+
+
+@test('args: -c')
+def _(t):
+    t.ok(parse_args(['-c']).version)
+    t.end()
+
+
+@test('args: --version')
+def _(t):
+    t.ok(parse_args(['--version']).version)
+    t.end()
+
+
+@test('args: -n')
+def _(t):
+    t.ok(parse_args(['-n']).dry_run)
+    t.end()
+
+
+@test('args: --dry-run')
+def _(t):
+    t.ok(parse_args(['--dry-run']).dry_run)
+    t.end()
+
+
+@test('args: -y')
+def _(t):
+    t.ok(parse_args(['-y']).yes)
+    t.end()
+
+
+@test('args: --yes')
+def _(t):
+    t.ok(parse_args(['--yes']).yes)
+    t.end()
+
+
+@test('args: scan command')
+def _(t):
+    t.equal(parse_args(['scan']).mode, 'scan')
+    t.end()
+
+
+@test('args: clean command')
+def _(t):
+    t.equal(parse_args(['clean']).mode, 'clean')
+    t.end()
+
+
+@test('args: options may come before and after the command')
+def _(t):
+    args = parse_args(['-n', 'scan', '--yes'])
+    expected = (True, True, 'scan')
+    t.deep_equal((args.dry_run, args.yes, args.mode), expected)
+    t.end()
+
+
+@test('args: -f FILE')
+def _(t):
+    t.equal(parse_args(['-f', 'a.toml']).config, 'a.toml')
+    t.end()
+
+
+@test('args: --config FILE')
+def _(t):
+    t.equal(parse_args(['--config', 'a.toml']).config, 'a.toml')
+    t.end()
+
+
+@test('args: --config=FILE')
+def _(t):
+    t.equal(parse_args(['--config=a.toml']).config, 'a.toml')
+    t.end()
+
+
+@test('args: --config without a value')
+def _(t):
+    t.equal(parse_args(['--config']).error, 'option --config needs a value')
+    t.end()
+
+
+@test('args: --config= with an empty value')
+def _(t):
+    t.equal(parse_args(['--config=']).error, 'option --config needs a value')
+    t.end()
+
+
+@test('args: unknown option stops the parser')
+def _(t):
+    args = parse_args(['-n', '--nope', '-y'])
+    expected = ('unknown option: --nope', False)
+    t.deep_equal((args.error, args.yes), expected)
+    t.end()
+
+
+@test('args: a flag with a value is an unknown option')
+def _(t):
+    t.equal(parse_args(['--yes=1']).error, 'unknown option: --yes=1')
+    t.end()
+
+
+@test('args: unknown command')
+def _(t):
+    t.equal(parse_args(['wipe']).error, 'unknown command: wipe')
+    t.end()
+
+
+@test('args: two commands')
+def _(t):
+    t.equal(parse_args(['scan', 'clean']).error, 'unexpected argument: clean')
+    t.end()
+
+
+@test('args: USAGE lists every option and command')
+def _(t):
+    names = (
+        '-h, --help',
+        '-c, --version',
+        '-n, --dry-run',
+        '-y, --yes',
+        '-f, --config',
+        'scan',
+        'clean',
+    )
+    t.ok(all(name in USAGE for name in names))
+    t.end()
