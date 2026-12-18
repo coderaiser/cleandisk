@@ -49,7 +49,6 @@ def _(t):
         expected = (['x'], 10)
         t.deep_equal((_names(root, 'a'), result.freed), expected)
         t.end()
-    t.end()
 
 
 @test('clean: ids select the targets')
