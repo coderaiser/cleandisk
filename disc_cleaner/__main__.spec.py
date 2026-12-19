@@ -51,6 +51,10 @@ def _free(_path):
     return 1024**3
 
 
+def _eighty():
+    return 80
+
+
 def _has(text, *needles):
     return all(needle in text for needle in needles)
 
@@ -68,6 +72,7 @@ def _run(argv, *, current='v2.0.0', answer='y', inject=None, config=True):
             'variables': {'node_version': lambda: current},
             'free': _free,
             'interactive': False,
+            'columns': _eighty,
         }
         options.update(inject or {})
         arguments = [*argv, '--config', str(root / 'mine.toml')] if config else argv
@@ -417,6 +422,7 @@ def _(t):
             stream=stream,
             variables={'node_version': lambda: 'v2.0.0'},
             free=_free,
+            columns=_eighty,
         )
         code = main(['scan', '-v'], system=system)
         expected = (exit_codes.OK, True)

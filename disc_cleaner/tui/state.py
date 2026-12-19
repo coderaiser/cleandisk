@@ -14,7 +14,6 @@ RESULT = 'result'
 CLEANING = 'cleaning'
 DONE = 'done'
 STOPPED = 'stopped'
-SPINNER = '.oOo'
 
 CHECKED = 'checked'
 CHECKING = 'checking'
@@ -220,11 +219,6 @@ class Session:
 
     def _scan_one(self):
         self.accept(*self.probe())
-
-    @property
-    def spinner(self):
-        """One frame of the loader, ten frames a second."""
-        return SPINNER[int(self.clock() * 10) % len(SPINNER)]
 
     def clean_probe(self):
         """Remove the entry the position points to. Slow, so a thread may run it.

@@ -25,3 +25,4 @@ class System(NamedTuple):
     remove: Any = remove_path
     interactive: Any = sys.stdin.isatty() and sys.stdout.isatty()
     run_app: Any = run_app
+    columns: Any = None

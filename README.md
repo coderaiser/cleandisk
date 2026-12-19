@@ -250,7 +250,7 @@ disc-cleaner ui --dry-run   # the same, but nothing is deleted
 The flow:
 
 1. **Start**: shows how many paths the config holds and lists them. Press `Scan`.
-2. **Scan**: checks each path, one at a time, with a loader on the path it is checking. Each path
+2. **Scan**: checks each path, one at a time, the one it is checking is marked `[*]`. Each path
    appears as soon as it is checked. The bar splits 100% over the paths and moves as each one ends.
    `Stop` ends it, `Resume` goes on.
 3. **Scan result**: the found items, each with a checkbox, a size and a file count.
@@ -278,7 +278,7 @@ The press counts, so it works in Termius on a phone, where the release can be lo
 The colors follow Midnight Commander: a blue panel, cyan bars, a gray window.
 The first letter of every button and Menu item is red, as in the Midnight Commander menu: it is the key that presses it.
 The Scan button is focused at the start, so `Enter` begins a scan.
-From 80 columns the screen takes the whole width and follows a resize. Below 80 it stays 40 columns wide, centered.
+From 80 columns the screen takes the whole width and follows a resize. Below 80 it stays 40 columns wide, centered. The screen fills the terminal height, so nothing jumps when the bar or a new screen appears.
 The same keys work inside a window (Menu, Confirm, Config).
 
 The screens below are real: the tool was run in a 40 column terminal (and in an 80 column one, further down) against a sandbox of sparse sample files.
@@ -299,6 +299,15 @@ Start:
 ║                                      ║
 ║Press Scan to look for files.         ║
 ║Nothing is deleted until you confirm. ║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║──────────────────────────────────────║
+║                                      ║
+║                                      ║
+║                                      ║
 ║──────────────────────────────────────║
 ║[ Scan ] [ Exit ]                     ║
 ╚══════════════════════════════════════╝
@@ -311,7 +320,13 @@ Scan, running:
 ║SCANNING...                           ║
 ║──────────────────────────────────────║
 ║[+] Bun cache               7.7G     4║
-║[.] Old Node versions      checking...║
+║[*] Old Node versions      checking...║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
 ║                                      ║
 ║                                      ║
 ║                                      ║
@@ -321,6 +336,7 @@ Scan, running:
 ║──────────────────────────────────────║
 ║████████░░░░░░░░░░░░░░░░  33%         ║
 ║Checking 2 of 3: Old Node versions    ║
+║                                      ║
 ║──────────────────────────────────────║
 ║[ Stop ]                              ║
 ╚══════════════════════════════════════╝
@@ -340,8 +356,16 @@ Scan result:
 ║                                      ║
 ║                                      ║
 ║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
 ║──────────────────────────────────────║
 ║Sel: 3   Will free: 9.2G              ║
+║                                      ║
+║                                      ║
 ║──────────────────────────────────────║
 ║[ Clean ] [ Rescan ] [ Exit ]         ║
 ╚══════════════════════════════════════╝
@@ -367,6 +391,13 @@ Confirm:
 ║──────────────────────────────────────║
 ║[ Yes, clean ] [ Cancel ]             ║
 ╚══════════════════════════════════════╝
+║──────────────────────────────────────║
+║Sel: 3   Will free: 9.2G              ║
+║                                      ║
+║                                      ║
+║──────────────────────────────────────║
+║[ Clean ] [ Rescan ] [ Exit ]         ║
+╚══════════════════════════════════════╝
 ```
 
 Clean, running:
@@ -383,9 +414,16 @@ Clean, running:
 ║                                      ║
 ║                                      ║
 ║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
 ║──────────────────────────────────────║
 ║███████████████░░░░░░░░░  63%         ║
 ║Freed: 5.8G / 9.2G   Elapsed:0:00     ║
+║                                      ║
 ║──────────────────────────────────────║
 ║[ Stop ]                              ║
 ╚══════════════════════════════════════╝
@@ -404,6 +442,16 @@ Stopped:
 ║[*] Bun cache                  7.7G...║
 ║[ ] Old Node versions             639M║
 ║[ ] nvm cache                     931M║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║──────────────────────────────────────║
+║                                      ║
+║                                      ║
 ║                                      ║
 ║──────────────────────────────────────║
 ║[ Resume ] [ Exit ]                   ║
@@ -424,9 +472,16 @@ Done:
 ║                                      ║
 ║                                      ║
 ║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
+║                                      ║
 ║──────────────────────────────────────║
 ║████████████████████████ 100%         ║
 ║Freed: 9.2G   Free: 12.3G->21.5G      ║
+║                                      ║
 ║──────────────────────────────────────║
 ║[ Scan again ] [ Exit ]               ║
 ╚══════════════════════════════════════╝
@@ -450,6 +505,13 @@ Menu (`M`):
 ║ Config                               ║
 ║ Exit                                 ║
 ╚══════════════════════════════════════╝
+║                                      ║
+║                                      ║
+║──────────────────────────────────────║
+║████████████████████████ 100%         ║
+║Freed: 9.2G   Free: 12.3G->21.5G      ║
+║                                      ║
+║──────────────────────────────────────║
 ║[ Scan again ] [ Exit ]               ║
 ╚══════════════════════════════════════╝
 ```
@@ -472,6 +534,13 @@ Exit asks first (`Q`, `E`, `F10` or the Exit button):
 ║──────────────────────────────────────║
 ║[ Yes, exit ] [ Cancel ]              ║
 ╚══════════════════════════════════════╝
+║                                      ║
+║                                      ║
+║──────────────────────────────────────║
+║████████████████████████ 100%         ║
+║Freed: 9.2G   Free: 12.3G->21.5G      ║
+║                                      ║
+║──────────────────────────────────────║
 ║[ Scan again ] [ Exit ]               ║
 ╚══════════════════════════════════════╝
 ```
@@ -496,6 +565,15 @@ Start:
 ║                                                                              ║
 ║Press Scan to look for files.                                                 ║
 ║Nothing is deleted until you confirm.                                         ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║──────────────────────────────────────────────────────────────────────────────║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
 ║──────────────────────────────────────────────────────────────────────────────║
 ║[ Scan ] [ Exit ]                                                             ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
@@ -508,7 +586,13 @@ Scan, running:
 ║SCANNING...                                                                   ║
 ║──────────────────────────────────────────────────────────────────────────────║
 ║[+] Bun cache                                                       7.7G     4║
-║[o] Old Node versions                                              checking...║
+║[*] Old Node versions                                              checking...║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
 ║                                                                              ║
 ║                                                                              ║
 ║                                                                              ║
@@ -518,6 +602,7 @@ Scan, running:
 ║──────────────────────────────────────────────────────────────────────────────║
 ║█████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  33%         ║
 ║Checking 2 of 3: Old Node versions                                            ║
+║                                                                              ║
 ║──────────────────────────────────────────────────────────────────────────────║
 ║[ Stop ]                                                                      ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
@@ -537,8 +622,16 @@ Scan result:
 ║                                                                              ║
 ║                                                                              ║
 ║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
 ║──────────────────────────────────────────────────────────────────────────────║
 ║Sel: 3   Will free: 9.2G                                                      ║
+║                                                                              ║
+║                                                                              ║
 ║──────────────────────────────────────────────────────────────────────────────║
 ║[ Clean ] [ Rescan ] [ Exit ]                                                 ║
 ╚══════════════════════════════════════════════════════════════════════════════╝

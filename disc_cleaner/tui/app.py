@@ -357,8 +357,6 @@ class DiskCleanerApp(App):
         self.query_one('#title', Static).update(Text(view.title))
         self.query_one('#body', Body).show(view.body, view.cursor)
         self.query_one('#footer', Static).update(Text('\n'.join(view.footer)))
-        self.query_one('#footer', Static).display = bool(view.footer)
-        self.query_one('#footer-rule').display = bool(view.footer)
         wanted = {button.key: button for button in view.buttons}
 
         for button in self.query('#buttons Button').results(Button):

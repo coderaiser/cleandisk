@@ -3,7 +3,7 @@ import sys
 from disc_cleaner import __version__, exit_codes
 from disc_cleaner.cli.args import USAGE, parse_args
 from disc_cleaner.cli.commands import COMMANDS as PLAIN_COMMANDS
-from disc_cleaner.cli.console import Ui, use_color
+from disc_cleaner.cli.console import Ui, columns, use_color
 from disc_cleaner.core.config import ConfigError, load_config
 from disc_cleaner.system import System
 
@@ -34,7 +34,9 @@ COMMANDS = {**PLAIN_COMMANDS, 'ui': ui_command}
 
 def main(argv=None, *, system=SYSTEM):
     args = parse_args(sys.argv[1:] if argv is None else argv)
-    ui = Ui(system.stream, color=use_color(system.stream, system.env))
+    ui = Ui(
+        system.stream, color=use_color(system.stream, system.env), columns=system.columns or columns
+    )
 
     if args.error:
         ui.write(ui.red(f'error: {args.error}'))

@@ -1934,3 +1934,66 @@ def _(t):
 
     t.deep_equal(result, expected)
     t.end()
+
+
+async def _heights(app, pilot):
+    """The frame, the body and the footer: three numbers that must not move."""
+    return (
+        app.query_one('#frame').outer_size.height,
+        app.query_one('#body').size.height,
+        app.query_one('#footer').size.height,
+    )
+
+
+@test('app: the frame keeps its size from the start screen to Done, nothing jumps')
+def _(t):
+    async def scenario(app, pilot, root):
+        seen = [await _heights(app, pilot)]
+        await pilot.press('s')
+        seen.append(await _heights(app, pilot))
+        await scanned_from_here(app, pilot)
+        seen.append(await _heights(app, pilot))
+        await pilot.press('c')
+        await pilot.pause()
+        await pilot.press('y')
+        await until(app, pilot, lambda: phase(app) == DONE)
+        await pilot.pause()
+        seen.append(await _heights(app, pilot))
+
+        return seen
+
+    seen = drive(scenario)
+    t.deep_equal(seen, [seen[0]] * 4)
+    t.end()
+
+
+async def scanned_from_here(app, pilot):
+    await until(app, pilot, lambda: phase(app) == RESULT)
+    await pilot.pause()
+
+
+@test('app: the frame is as tall as the screen, and stays so when it is stopped')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('s')
+        await pilot.press('escape')
+        await pilot.pause()
+
+        return await _heights(app, pilot)
+
+    result = drive(scenario, size=(100, 30))
+    expected = (30, 30 - 10, 3)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: a short screen keeps the buttons in view')
+def _(t):
+    async def scenario(app, pilot, root):
+        button = app.query_one('#scan')
+
+        return button.region.bottom <= app.query_one('#frame').region.bottom
+
+    t.ok(drive(scenario, size=(40, 16)))
+    t.end()

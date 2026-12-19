@@ -69,7 +69,7 @@ def _scan_lines(session, inner):
 
     for title, state, item in session.scan_rows:
         if state == CHECKING:
-            lines.append(row(f'[{session.spinner}]', title, 'checking...', inner))
+            lines.append(row('[*]', title, 'checking...', inner))
         elif state != CHECKED:
             continue
         elif item.ok and item.entries:

@@ -138,7 +138,7 @@ def _(t):
                 view.title,
                 view.body[0].startswith('[+] Bun cache'),
                 view.body[0].endswith(' 15B     2'),
-                view.body[1].startswith('[.] Old Node'),
+                view.body[1].startswith('[*] Old Node'),
                 view.body[1].endswith('checking...'),
                 len(view.body),
                 _wide(view),
@@ -463,18 +463,17 @@ def _(t):
         t.end()
 
 
-@test('view: the loader turns, ten frames a second')
+@test('view: the path being checked has a fixed mark, it does not turn')
 def _(t):
     with tempfile.TemporaryDirectory() as name:
         session = _scan(_session(Path(name)), 0)
-        frames = []
+        marks = []
 
-        for now in (0, 0.1, 0.2, 0.3, 0.4):
+        for now in (0, 0.1, 0.2, 0.3):
             session.clock.now = now
-            frames.append(render(session, 0).body[0][:3])
-        expected = ['[.]', '[o]', '[O]', '[o]', '[.]']
+            marks.append(render(session, 0).body[0][:3])
 
-        t.deep_equal(frames, expected)
+        t.deep_equal(marks, ['[*]'] * 4)
         t.end()
 
 
