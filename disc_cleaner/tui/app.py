@@ -308,6 +308,7 @@ class DiskCleanerApp(App):
         self.cursor = 0
         self.current = None
         self._probing = False
+        self._cleaning = False
         self.inner = WIDTH - 2
 
     def get_driver_class(self):  # pragma: no cover - a real terminal only
@@ -383,7 +384,7 @@ class DiskCleanerApp(App):
         if phase == SCANNING:
             self._start_probe()
         elif phase == CLEANING:
-            self.session.step()
+            self._start_clean()
 
         if phase in BUSY:
             self.refresh_view()
@@ -403,6 +404,26 @@ class DiskCleanerApp(App):
 
         with contextlib.suppress(NoMatches, StopIteration):
             self.refresh_view()
+
+    def _start_clean(self):
+        """Remove the next entry in a thread, so the screen and the Stop button stay alive.
+
+        A top-level cache entry can itself be a big directory tree; removing it
+        can take a while. Without a thread, one slow entry would freeze the
+        whole screen for as long as it takes, and the Stop button with it.
+        """
+        if not self._cleaning:
+            self._cleaning = True
+            self.run_worker(self._clean())
+
+    async def _clean(self):
+        try:
+            entry, gone = await asyncio.to_thread(self.session.clean_probe)
+            self.session.clean_accept(entry, gone)
+        finally:
+            self._cleaning = False
+
+        self.refresh_view()
 
     def check_action(self, action, parameters):  # noqa: ARG002 - Textual's signature
         if action not in OWN_ACTIONS:

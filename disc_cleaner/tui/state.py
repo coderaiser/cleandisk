@@ -226,9 +226,20 @@ class Session:
         """One frame of the loader, ten frames a second."""
         return SPINNER[int(self.clock() * 10) % len(SPINNER)]
 
-    def _clean_one(self):
+    def clean_probe(self):
+        """Remove the entry the position points to. Slow, so a thread may run it.
+
+        Changes a file on disk, but no session state, so a late result can
+        still be checked against the session before it is accepted.
+        """
         entry = self.queue[self.position]
-        gone = remove_entry(entry, dry=self.dry, remove=self.system.remove)
+
+        return entry, remove_entry(entry, dry=self.dry, remove=self.system.remove)
+
+    def clean_accept(self, entry, gone):
+        """Take the result of `clean_probe`, unless cleaning stopped or moved meanwhile."""
+        if self.phase != CLEANING or self.queue[self.position] is not entry:
+            return
 
         if gone:
             self.freed += entry.size
@@ -242,6 +253,9 @@ class Session:
             self.free_after = self.system.free(self.system.home)
             self._ended = self.clock()
             self.phase = DONE
+
+    def _clean_one(self):
+        self.clean_accept(*self.clean_probe())
 
     def stop(self):
         if self.phase not in (SCANNING, CLEANING):

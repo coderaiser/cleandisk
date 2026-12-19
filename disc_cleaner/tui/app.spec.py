@@ -13,7 +13,7 @@ from textual.widgets import Button, Static
 from disc_cleaner.core.config import Config, Target
 from disc_cleaner.system import System
 from disc_cleaner.tui.app import DiskCleanerApp
-from disc_cleaner.tui.state import CLEANING, DONE, RESULT, SCANNING, START, STOPPED, Session
+from disc_cleaner.tui.state import DONE, RESULT, SCANNING, START, STOPPED, Session
 
 SIZE = (40, 24)
 
@@ -450,8 +450,7 @@ def _(t):
             body(app)[0].rstrip().startswith('Cleanup stopped by user'),
         )
         await pilot.press('r')
-        while phase(app) == CLEANING:
-            app.tick()
+        await until(app, pilot, lambda: phase(app) == DONE)
 
         return stopped, phase(app), (root / 'b/n1').exists()
 
@@ -1360,6 +1359,101 @@ def _(t):
 
     result = drive(scenario)
     expected = (STOPPED, STOPPED, 0)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: a tick while an entry is being removed does not start removing a second one')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+        await pilot.press('c')
+        await pilot.pause()
+        await pilot.click('#yes')
+        await pilot.pause()
+        calls = []
+        clean_probe = app.session.clean_probe
+
+        def counting():
+            calls.append(1)
+
+            return clean_probe()
+
+        app.session.clean_probe = counting
+        app.tick()
+        app.tick()
+
+        for _ in range(400):
+            if app.session.position:
+                break
+
+            await pilot.pause(0.005)
+
+        return len(calls), app.session.position
+
+    result = drive(scenario)
+    expected = (1, 1)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: Stop works while a slow entry is being removed, and its late result is dropped')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+        await pilot.press('c')
+        await pilot.pause()
+        await pilot.click('#yes')
+        await pilot.pause()
+
+        gate = threading.Event()
+        clean_probe = app.session.clean_probe
+
+        def slow():
+            gate.wait(5)
+
+            return clean_probe()
+
+        app.session.clean_probe = slow
+        app.tick()
+        await pilot.press('escape')
+        stopped = phase(app)
+        gate.set()
+
+        for _ in range(400):
+            if not app._cleaning:
+                break
+
+            await pilot.pause(0.005)
+
+        return stopped, phase(app), app.session.position, app.session.freed
+
+    result = drive(scenario)
+    expected = (STOPPED, STOPPED, 0, 0)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: a clean removes one entry after another, without blocking Stop')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+        await pilot.press('c')
+        await pilot.pause()
+        await pilot.click('#yes')
+        sizes = []
+
+        for done in range(1, 3):
+            await until(app, pilot, lambda done=done: app.session.position >= done)
+            sizes.append(app.session.freed)
+
+        return sizes
+
+    result = drive(scenario)
+    expected = [10, 15]
 
     t.deep_equal(result, expected)
     t.end()

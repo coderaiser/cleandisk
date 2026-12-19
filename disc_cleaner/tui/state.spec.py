@@ -493,3 +493,73 @@ def _(t):
         session.accept(target, result)
         t.equal(len(session.scans), 1)
         t.end()
+
+
+@test('state: clean_probe removes the entry at the position, without touching the session')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        root = Path(name)
+        session = _cleaning(root)
+        _entry, gone = session.clean_probe()
+        expected = (True, 0, 0, 0, False)
+        t.deep_equal(
+            (gone, session.position, session.freed, session.done_bytes, (root / 'a/x').exists()),
+            expected,
+        )
+        t.end()
+
+
+@test('state: clean_accept takes the result of clean_probe and moves on')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        root = Path(name)
+        session = _cleaning(root)
+        entry, gone = session.clean_probe()
+        session.clean_accept(entry, gone)
+        expected = (1, 10, True)
+        t.deep_equal(
+            (session.position, session.freed, (root / 'a/y').exists()),
+            expected,
+        )
+        t.end()
+
+
+@test('state: clean_accept ignores a result that came after Stop')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        session = _cleaning(Path(name))
+        entry, gone = session.clean_probe()
+        session.stop()
+        session.clean_accept(entry, gone)
+        expected = (STOPPED, 0, 0)
+        t.deep_equal((session.phase, session.position, session.freed), expected)
+        t.end()
+
+
+@test('state: clean_accept ignores a result for an entry that is not the next one')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        session = _cleaning(Path(name))
+        entry, gone = session.clean_probe()
+        session.step()
+        session.clean_accept(entry, gone)
+        expected = (1, 10)
+        t.deep_equal((session.position, session.freed), expected)
+        t.end()
+
+
+@test('state: clean_probe then clean_accept finishes a clean, entry by entry')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        root = Path(name)
+        session = _cleaning(root)
+
+        while session.phase == CLEANING:
+            session.clean_accept(*session.clean_probe())
+
+        expected = (DONE, 35, [DONE, DONE])
+        t.deep_equal(
+            (session.phase, session.freed, _states(session.clean_rows)),
+            expected,
+        )
+        t.end()
