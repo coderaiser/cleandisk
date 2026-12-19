@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 from tapify import test
 from textual import _wait
+from textual.content import Span
 from textual.widgets import Button, Static
 
 from disc_cleaner.core.config import Config, Target
@@ -41,14 +42,14 @@ def _session(root, *, dry=False):
     return Session(config, 'my/disk-clean.toml', system, dry=dry)
 
 
-def drive(scenario, *, dry=False, interval=60):
+def drive(scenario, *, dry=False, interval=60, size=SIZE):
     """Run `scenario(app, pilot, root)` against a real Textual app in a 40x24 terminal."""
     with tempfile.TemporaryDirectory() as name:
         root = Path(name)
         app = DiskCleanerApp(_session(root, dry=dry), interval=interval)
 
         async def go():
-            async with app.run_test(size=SIZE) as pilot:
+            async with app.run_test(size=size) as pilot:
                 return await scenario(app, pilot, root)
 
         return asyncio.run(go())
@@ -184,17 +185,16 @@ def _(t):
     t.end()
 
 
-@test('app: while it scans the buttons are Stop only and S does not start again')
+@test('app: while it scans the buttons are Stop only and Scan cannot start again')
 def _(t):
     async def scenario(app, pilot, root):
         await pilot.press('s')
         app.tick()
-        await pilot.press('s')
 
-        return (shown(app), len(app.session.scans), text(app, '#title'))
+        return (shown(app), app.check_action('scan', ()), text(app, '#title'))
 
     result = drive(scenario, interval=60)
-    expected = (['stop'], 1, 'SCANNING...')
+    expected = (['stop'], False, 'SCANNING...')
 
     t.deep_equal(result, expected)
     t.end()
@@ -479,16 +479,18 @@ def _(t):
 @test('app: a modal window blocks the keys of the screen below')
 def _(t):
     async def scenario(app, pilot, root):
+        exits = Exits(app)
         await pilot.press('m')
         await pilot.pause()
-        await pilot.press('s')
+        await pilot.press('q')
         await pilot.pause()
 
-        return phase(app)
+        return len(exits.calls), phase(app)
 
     result = drive(scenario)
+    expected = (0, START)
 
-    t.equal(result, START)
+    t.deep_equal(result, expected)
     t.end()
 
 
@@ -1379,5 +1381,293 @@ def _(t):
     result = drive(scenario)
     expected = (True, [2, 3, 4])
 
+    t.deep_equal(result, expected)
+    t.end()
+
+
+WIDE_SIZE = (100, 30)
+RED = '#aa0000'
+
+
+@test('app: E and the Exit button leave the program')
+def _(t):
+    async def scenario(app, pilot, root):
+        exits = Exits(app)
+        await pilot.press('e')
+
+        return len(exits.calls)
+
+    result = drive(scenario)
+
+    t.equal(result, 1)
+    t.end()
+
+
+@test('app: the first letter of every button is red, as in the Midnight Commander menu')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+        buttons = [button for button in app.query('#buttons Button') if button.display]
+
+        return [(button.label.plain[2], button.label.spans) for button in buttons]
+
+    expected = [('C', [Span(2, 3, RED)]), ('E', [Span(2, 3, RED)])]
+    result = drive(scenario)
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: Scan again keeps a red first letter')
+def _(t):
+    async def scenario(app, pilot, root):
+        await cleaned(app, pilot)
+
+        return app.query_one('#scan').label.spans
+
+    result = drive(scenario)
+    expected = [Span(2, 3, RED)]
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: S stops a running scan, so the red S of Stop is a real key')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('s')
+        await pilot.press('s')
+
+        return phase(app)
+
+    result = drive(scenario)
+
+    t.equal(result, STOPPED)
+    t.end()
+
+
+@test('app: R resumes a stopped scan')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('s', 's', 'r')
+
+        return phase(app)
+
+    result = drive(scenario)
+
+    t.equal(result, SCANNING)
+    t.end()
+
+
+@test('app: C and Y in the Confirm window, C cancels and Y cleans')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+        await pilot.press('c')
+        await pilot.press('c')
+        cancelled = (phase(app), len(app.screen_stack))
+        await pilot.press('c')
+        await pilot.press('y')
+        await until(app, pilot, lambda: phase(app) == DONE)
+
+        return cancelled, phase(app)
+
+    result = drive(scenario)
+    expected = ((RESULT, 1), DONE)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: C closes the Config window')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('m', 'down', 'enter')
+        await pilot.pause()
+        await pilot.press('c')
+        await pilot.pause()
+
+        return len(app.screen_stack)
+
+    result = drive(scenario)
+
+    t.equal(result, 1)
+    t.end()
+
+
+@test('app: S, C and E pick an item in the Menu, the first letter of each')
+def _(t):
+    async def scenario(app, pilot, root):
+        exits = Exits(app)
+        await pilot.press('m', 'c')
+        await pilot.pause()
+        await pilot.pause()
+        config = text(app, '#modal-title')
+        await pilot.press('escape')
+        await pilot.press('m', 'e')
+        await pilot.pause()
+        await pilot.pause()
+        await pilot.press('m', 's')
+        await pilot.pause()
+        await pilot.pause()
+
+        return config, len(exits.calls), phase(app)
+
+    result = drive(scenario)
+    expected = ('CONFIG', 1, SCANNING)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: the Menu shows the first letter of each item in red')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('m')
+        await pilot.pause()
+        menu = app.screen.query_one('#menu')
+
+        return [menu.get_option_at_index(i).prompt.spans[0].style for i in range(3)]
+
+    result = drive(scenario)
+    expected = [RED, RED, RED]
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: a scan shows the bar at once and moves it by a share of the paths')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('s')
+        first = text(app, '#footer').split('\n')
+        await until(app, pilot, lambda: len(app.session.scans) >= 1)
+        second = text(app, '#footer').split('\n')
+
+        return first, second
+
+    result = drive(scenario)
+    expected = (
+        ['░' * 24 + '   0%', 'Checking 1 of 4: Bun cache'],
+        ['█' * 6 + '░' * 18 + '  25%', 'Checking 2 of 4: Old Node'],
+    )
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: on 80 columns or more the frame takes the whole width')
+def _(t):
+    async def scenario(app, pilot, root):
+        frame = app.query_one('#frame').outer_size.width
+        lines = {len(line) for line in body(app)}
+        rule = app.query('.rule').first().render_line(0).cell_length
+
+        return frame, app.query_one('#body').size.width, lines, rule
+
+    result = drive(scenario, size=WIDE_SIZE)
+    expected = (100, 98, {98}, 98)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: from 80 columns the frame is the screen, below 80 it stays 40')
+def _(t):
+    async def scenario(app, pilot, root):
+        return app.query_one('#frame').outer_size.width
+
+    widths = [drive(scenario, size=(width, 24)) for width in (40, 79, 80, 81)]
+    expected = [40, 40, 80, 81]
+    t.deep_equal(widths, expected)
+    t.end()
+
+
+@test('app: the progress bar and the result rows fill a wide screen')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('s')
+        bar = text(app, '#footer').split('\n')[0]
+        await until(app, pilot, lambda: phase(app) == RESULT)
+        await pilot.pause()
+
+        return len(bar), {len(line) for line in body(app)}
+
+    result = drive(scenario, size=WIDE_SIZE)
+    expected = (89, {98})
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: the frame follows the terminal when it is resized')
+def _(t):
+    async def scenario(app, pilot, root):
+        before = app.query_one('#frame').outer_size.width
+        await pilot.resize_terminal(120, 30)
+        await pilot.pause()
+        wide = (app.query_one('#frame').outer_size.width, {len(line) for line in body(app)})
+        await pilot.resize_terminal(50, 30)
+        await pilot.pause()
+
+        return (
+            before,
+            wide,
+            app.query_one('#frame').outer_size.width,
+            {len(line) for line in body(app)},
+        )
+
+    result = drive(scenario)
+    expected = (40, (120, {118}), 40, {38})
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: a window is 40 columns on a small screen and 60 on a wide one')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('m')
+        await pilot.pause()
+        window = app.screen.query_one('.window').outer_size.width
+        rule = app.screen.query('.rule').first().render_line(0).cell_length
+
+        return window, rule
+
+    expected = [(40, 38), (60, 58)]
+
+    t.deep_equal([drive(scenario, size=size) for size in ((40, 24), WIDE_SIZE)], expected)
+    t.end()
+
+
+@test('app: a window follows a resize of the terminal')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('m')
+        await pilot.pause()
+        await pilot.resize_terminal(100, 30)
+        await pilot.pause()
+
+        return app.screen.query_one('.window').outer_size.width
+
+    result = drive(scenario)
+
+    t.equal(result, 60)
+    t.end()
+
+
+@test('app: the start screen lists the paths and says that nothing is deleted yet')
+def _(t):
+    async def scenario(app, pilot, root):
+        return [line.rstrip() for line in body(app)[3:]]
+
+    expected = [
+        '  Bun cache',
+        '  Old Node',
+        '  Gone',
+        '  Root',
+        '',
+        'Press Scan to look for files.',
+        'Nothing is deleted until you confirm.',
+    ]
+    result = drive(scenario)
     t.deep_equal(result, expected)
     t.end()

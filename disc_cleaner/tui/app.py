@@ -5,25 +5,31 @@ and tells the `Session` what the user did. It decides nothing about cleaning.
 """
 
 import asyncio
+import contextlib
 from typing import ClassVar
 
 from rich.text import Text
 from textual.app import App
 from textual.binding import Binding, BindingType
 from textual.containers import Horizontal, Vertical
+from textual.content import Content
+from textual.css.query import NoMatches
 from textual.drivers.linux_driver import LinuxDriver
 from textual.message import Message
 from textual.messages import InBandWindowResize
 from textual.screen import ModalScreen
 from textual.widgets import Button, OptionList, Static
 
-from disc_cleaner.tui.format import INNER
+from disc_cleaner.tui.format import WIDTH
 from disc_cleaner.tui.state import CLEANING, RESULT, SCANNING, STOPPED
 from disc_cleaner.tui.texts import MENU
 from disc_cleaner.tui.view import confirm_lines, render
 
 BUSY = (SCANNING, CLEANING)
-RULE = '─' * INNER
+RULE = '─' * 400
+WIDE_SCREEN = 80
+WINDOW_WIDE = 60
+RED = '#aa0000'
 CURSOR = 'black on #00aaaa'
 BUTTONS = ('clean', 'scan', 'stop', 'resume', 'exit')
 FOCUS_ORDER = ('clean', 'resume', 'stop', 'scan', 'exit')
@@ -42,7 +48,21 @@ OWN_ACTIONS = {
 
 
 def _caption(label):
-    return Text(f'[ {label} ]')
+    """`[ Scan ]` with a red first letter: the key that presses it."""
+    return Content.assemble('[ ', (label[0], RED), f'{label[1:]} ]')
+
+
+def hotkey(label):
+    return Text.assemble((label[0], RED), label[1:])
+
+
+def frame_width(screen):
+    """The whole width from 80 columns up, 40 on a phone."""
+    return screen if screen >= WIDE_SCREEN else WIDTH
+
+
+def window_width(screen):
+    return WINDOW_WIDE if screen >= WIDE_SCREEN else WIDTH
 
 
 class CellMouseDriver(LinuxDriver):  # pragma: no cover - needs a real terminal
@@ -136,6 +156,16 @@ class Window(ModalScreen):
     def action_move_focus(self, step):
         move_focus(self, step)
 
+    def on_mount(self):
+        self.fit_window(self.app.size.width)
+
+    def on_resize(self, event):
+        self.fit_window(event.size.width)
+
+    def fit_window(self, screen):
+        for window in self.query('.window'):
+            window.styles.width = window_width(screen)
+
     def finish(self, result):
         """Close the window once. A tap can arrive as a press and then as a click."""
         if self.finished:
@@ -153,7 +183,10 @@ def move_focus(screen, step):
 class InfoModal(Window):
     """A window with a title, some text and a Close button."""
 
-    BINDINGS: ClassVar[list[BindingType]] = [Binding('escape', 'close', 'Close')]
+    BINDINGS: ClassVar[list[BindingType]] = [
+        Binding('escape', 'close', 'Close'),
+        Binding('c', 'close'),
+    ]
 
     def __init__(self, title, lines):
         super().__init__()
@@ -178,7 +211,11 @@ class InfoModal(Window):
 
 
 class ConfirmModal(Window):
-    BINDINGS: ClassVar[list[BindingType]] = [Binding('escape', 'cancel', 'Cancel')]
+    BINDINGS: ClassVar[list[BindingType]] = [
+        Binding('escape', 'cancel', 'Cancel'),
+        Binding('c', 'cancel'),
+        Binding('y', 'yes'),
+    ]
 
     def __init__(self, lines):
         super().__init__()
@@ -201,19 +238,23 @@ class ConfirmModal(Window):
     def action_cancel(self):
         self.finish(False)
 
+    def action_yes(self):
+        self.finish(True)
+
 
 class MenuModal(Window):
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding('escape', 'close', 'Close'),
         Binding('j', 'step(1)'),
         Binding('k', 'step(-1)'),
+        *[Binding(label[0].lower(), f'pick({key!r})') for key, label in MENU],
     ]
 
     def compose(self):
         with Vertical(classes='window'):
             yield Static(Text('MENU'), id='modal-title')
             yield Static(RULE, classes='rule')
-            yield TapOptionList(*[Text(label) for _key, label in MENU], id='menu')
+            yield TapOptionList(*[hotkey(label) for _key, label in MENU], id='menu')
 
     def on_mount(self):
         self.query_one('#menu', OptionList).highlighted = 0
@@ -225,6 +266,9 @@ class MenuModal(Window):
         menu = self.query_one('#menu', OptionList)
         menu.action_cursor_down() if delta > 0 else menu.action_cursor_up()
 
+    def action_pick(self, key):
+        self.finish(key)
+
     def action_close(self):
         self.finish(None)
 
@@ -235,9 +279,11 @@ class DiskCleanerApp(App):
     AUTO_FOCUS = '#scan'
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding('s', 'scan'),
+        Binding('s', 'stop'),
         Binding('c', 'clean'),
         Binding('m', 'menu'),
         Binding('q', 'exit'),
+        Binding('e', 'exit'),
         Binding('f10', 'exit'),
         Binding('escape', 'stop'),
         Binding('r', 'resume'),
@@ -262,6 +308,7 @@ class DiskCleanerApp(App):
         self.cursor = 0
         self.current = None
         self._probing = False
+        self.inner = WIDTH - 2
 
     def get_driver_class(self):  # pragma: no cover - a real terminal only
         driver = super().get_driver_class()
@@ -284,13 +331,23 @@ class DiskCleanerApp(App):
                     yield _button(key.capitalize(), key)
 
     def on_mount(self):
+        self.fit_frame(self.size.width)
         self.refresh_view()
         self.set_interval(self.interval, self.tick)
+
+    def on_resize(self, event):
+        self.fit_frame(event.size.width)
+        self.refresh_view()
+
+    def fit_frame(self, screen):
+        width = frame_width(screen)
+        self.query_one('#frame').styles.width = width
+        self.inner = width - 2
 
     def refresh_view(self):
         found = len(self.session.found)
         self.cursor = max(0, min(self.cursor, found - 1))
-        view = render(self.session, self.cursor)
+        view = render(self.session, self.cursor, self.inner)
         self.current = view
         self.query_one('#title', Static).update(Text(view.title))
         self.query_one('#body', Body).show(view.body, view.cursor)
@@ -344,7 +401,8 @@ class DiskCleanerApp(App):
         finally:
             self._probing = False
 
-        self.refresh_view()
+        with contextlib.suppress(NoMatches, StopIteration):
+            self.refresh_view()
 
     def check_action(self, action, parameters):  # noqa: ARG002 - Textual's signature
         if action not in OWN_ACTIONS:

@@ -186,9 +186,10 @@ disc-cleaner ui --dry-run   # the same, but nothing is deleted
 
 The flow:
 
-1. **Start**: shows how many paths the config holds. Press `Scan`.
+1. **Start**: shows how many paths the config holds and lists them. Press `Scan`.
 2. **Scan**: checks each path, one at a time, with a loader on the path it is checking. Each path
-   appears as soon as it is checked. `Stop` ends it, `Resume` goes on.
+   appears as soon as it is checked. The bar splits 100% over the paths and moves as each one ends.
+   `Stop` ends it, `Resume` goes on.
 3. **Scan result**: the found items, each with a checkbox, a size and a file count.
 4. **Confirm**: says how many items and how many bytes. It cannot be undone.
 5. **Clean**: only the selected items. `[v]` done, `[*]` working, `[ ]` waiting.
@@ -196,7 +197,7 @@ The flow:
 
 | Key | Action |
 |-----|--------|
-| `S` | scan |
+| `S` | scan, or stop while it runs |
 | `C` | clean the selected items (asks first) |
 | `Up` `Down` or `j` `k` | move the cursor |
 | `g` `G` | first row, last row |
@@ -205,13 +206,15 @@ The flow:
 | `Enter` | press the focused button |
 | `Esc` | stop the running scan or clean |
 | `R` | resume |
+| `E` `Q` `F10` | exit |
 | `M` | menu (Scan, Config, Exit) |
-| `Q` `F10` | exit |
 
 A tap on a terminal is a mouse click: a tap on a button presses it, and a tap on a row selects or clears it.
 The press counts, so it works in Termius on a phone, where the release can be lost.
 The colors follow Midnight Commander: a blue panel, cyan bars, a gray window.
+The first letter of every button and Menu item is red, as in the Midnight Commander menu: it is the key that presses it.
 The Scan button is focused at the start, so `Enter` begins a scan.
+From 80 columns the screen takes the whole width and follows a resize. Below 80 it stays 40 columns wide, centered.
 The same keys work inside a window (Menu, Confirm, Config).
 
 The screens below are real: the tool was run in a 40 column terminal against a sandbox of sparse sample files.
@@ -226,11 +229,12 @@ Start:
 ║Config: 3 paths loaded                ║
 ║disk-clean.toml                       ║
 ║                                      ║
-║Press SCAN to check disk              ║
-║for safe-to-remove files              ║
+║  Bun cache                           ║
+║  Old Node versions                   ║
+║  nvm cache                           ║
 ║                                      ║
-║                                      ║
-║                                      ║
+║Press Scan to look for files.         ║
+║Nothing is deleted until you confirm. ║
 ║──────────────────────────────────────║
 ║[ Scan ] [ Exit ]                     ║
 ╚══════════════════════════════════════╝
@@ -252,6 +256,7 @@ Scan, running:
 ║                                      ║
 ║──────────────────────────────────────║
 ║████████░░░░░░░░░░░░░░░░  33%         ║
+║Checking 2 of 3: Old Node versions    ║
 ║──────────────────────────────────────║
 ║[ Stop ]                              ║
 ╚══════════════════════════════════════╝

@@ -19,7 +19,7 @@ Button:disabled { opacity: 50%; }
 #modal-title { color: black; }
 #top Button { width: auto; }
 #body { min-height: 8; color: #ffffff; }
-.rule { height: 1; color: white; }
+.rule { width: 100%; height: 1; color: white; text-wrap: nowrap; text-overflow: clip; overflow: hidden; }
 .window .rule { color: black; }
 OptionList { border: none; height: auto; background: #aaaaaa; color: black; }
 OptionList > .option-list--option { color: black; }

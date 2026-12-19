@@ -164,3 +164,18 @@ def _(t):
         expected,
     )
     t.end()
+
+
+@test('format: progress_line: the bar takes the width that is left')
+def _(t):
+    line = progress_line(0.5, 98)
+    expected = (89, 42, 42)
+    t.deep_equal((len(line), line.count('█'), line.count('░')), expected)
+    t.end()
+
+
+@test('format: progress_line: the default width is the 40 column screen')
+def _(t):
+    result = progress_line(0.5)
+    t.equal(result, progress_line(0.5, INNER))
+    t.end()

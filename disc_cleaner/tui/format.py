@@ -1,8 +1,9 @@
-"""Text helpers for a 40 column screen. Pure: no UI toolkit."""
+"""Text helpers for a screen of 40 columns or more. Pure: no UI toolkit."""
 
 WIDTH = 40
 INNER = WIDTH - 2
 BAR_WIDTH = 24
+BAR_ROOM = 14
 UNITS = 'BKMGT'
 KILO = 1024
 THOUSAND = 1000
@@ -70,8 +71,9 @@ def bar(ratio, width=BAR_WIDTH):
     return '█' * filled + '░' * (width - filled)
 
 
-def progress_line(ratio):
-    return f'{bar(ratio)} {round(ratio * 100):>3}%'
+def progress_line(ratio, width=INNER):
+    """The bar takes the width that the percent does not."""
+    return f'{bar(ratio, width - BAR_ROOM)} {round(ratio * 100):>3}%'
 
 
 def elapsed_text(seconds):
