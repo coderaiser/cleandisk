@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.2 - 2026-12-19
+
+### Features
+
+- clean: speed up
+- tui: red hotkey letters, E exits, full width from 80 columns, scan bar over the paths, start screen lists the paths
+
+### Maintenance
+
+- readme: new screenshots from the real app, wide screen section; spinner frames no longer look like the empty mark
+
 ## 0.1.1 - 2026-12-19
 
 ### Features
