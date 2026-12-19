@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.3 - 2026-12-19
+
+### Features
+
+- tui: static * mark instead of the spinner, the frame fills the screen so nothing jumps
+- simplify output
+
+### Tests
+
+- boundaries: use splin boundaries plugin, calls and forbidden
+
 ## 0.1.2 - 2026-12-19
 
 ### Features
