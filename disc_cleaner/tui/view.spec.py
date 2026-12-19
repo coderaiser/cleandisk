@@ -138,7 +138,7 @@ def _(t):
                 view.title,
                 view.body[0].startswith('[+] Bun cache'),
                 view.body[0].endswith(' 15B     2'),
-                view.body[1].startswith('[|] Old Node'),
+                view.body[1].startswith('[.] Old Node'),
                 view.body[1].endswith('checking...'),
                 len(view.body),
                 _wide(view),
@@ -471,7 +471,7 @@ def _(t):
         for now in (0, 0.1, 0.2, 0.3, 0.4):
             session.clock.now = now
             frames.append(render(session, 0).body[0][:3])
-        expected = ['[|]', '[/]', '[-]', '[\\]', '[|]']
+        expected = ['[.]', '[o]', '[O]', '[o]', '[.]']
 
         t.deep_equal(frames, expected)
         t.end()

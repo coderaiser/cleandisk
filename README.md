@@ -217,7 +217,7 @@ The Scan button is focused at the start, so `Enter` begins a scan.
 From 80 columns the screen takes the whole width and follows a resize. Below 80 it stays 40 columns wide, centered.
 The same keys work inside a window (Menu, Confirm, Config).
 
-The screens below are real: the tool was run in a 40 column terminal against a sandbox of sparse sample files.
+The screens below are real: the tool was run in a 40 column terminal (and in an 80 column one, further down) against a sandbox of sparse sample files.
 A window (Confirm, Menu, Config) is drawn over the screen it opened from.
 
 Start:
@@ -227,7 +227,7 @@ Start:
 ║DISK CLEANER                          ║
 ║──────────────────────────────────────║
 ║Config: 3 paths loaded                ║
-║disk-clean.toml                       ║
+║~/.config/disc-cleaner/disk-clean.toml║
 ║                                      ║
 ║  Bun cache                           ║
 ║  Old Node versions                   ║
@@ -247,7 +247,7 @@ Scan, running:
 ║SCANNING...                           ║
 ║──────────────────────────────────────║
 ║[+] Bun cache               7.7G     4║
-║[/] Old Node versions      checking...║
+║[.] Old Node versions      checking...║
 ║                                      ║
 ║                                      ║
 ║                                      ║
@@ -291,6 +291,8 @@ Confirm:
 ║──────────────────────────────────────║
 ║[X] Bun cache               7.7G     4║
 ║[X] Old Node versions       639M     3║
+║[X] nvm cache               931M     2║
+║                                      ║
 ╔══════════════════════════════════════╗
 ║CONFIRM CLEANUP                       ║
 ║──────────────────────────────────────║
@@ -300,7 +302,6 @@ Confirm:
 ║This cannot be undone.                ║
 ║──────────────────────────────────────║
 ║[ Yes, clean ] [ Cancel ]             ║
-╚══════════════════════════════════════╝
 ╚══════════════════════════════════════╝
 ```
 
@@ -319,8 +320,8 @@ Clean, running:
 ║                                      ║
 ║                                      ║
 ║──────────────────────────────────────║
-║██████████████░░░░░░░░░░  62%         ║
-║Freed: 5.7G / 9.2G   Elapsed:0:00     ║
+║███████████████░░░░░░░░░  63%         ║
+║Freed: 5.8G / 9.2G   Elapsed:0:00     ║
 ║──────────────────────────────────────║
 ║[ Stop ]                              ║
 ╚══════════════════════════════════════╝
@@ -334,7 +335,7 @@ Stopped:
 ║──────────────────────────────────────║
 ║Cleanup stopped by user               ║
 ║Completed: 0 of 3 items               ║
-║Freed: 5.7G / 9.2G                    ║
+║Freed: 5.8G / 9.2G                    ║
 ║                                      ║
 ║[*] Bun cache                  7.7G...║
 ║[ ] Old Node versions             639M║
@@ -376,6 +377,8 @@ Menu (`M`):
 ║[v] Bun cache                7.7G done║
 ║[v] Old Node versions        639M done║
 ║[v] nvm cache                931M done║
+║                                      ║
+║                                      ║
 ╔══════════════════════════════════════╗
 ║MENU                                  ║
 ║──────────────────────────────────────║
@@ -383,9 +386,76 @@ Menu (`M`):
 ║ Config                               ║
 ║ Exit                                 ║
 ╚══════════════════════════════════════╝
-║──────────────────────────────────────║
 ║[ Scan again ] [ Exit ]               ║
 ╚══════════════════════════════════════╝
+```
+
+### Wide screen
+
+From 80 columns the screen takes the whole width. The rows, the bar and the rules stretch,
+and the start screen says what each path is. These are 80 columns:
+
+Start:
+
+```
+╔══════════════════════════════════════════════════════════════════════════════╗
+║DISK CLEANER                                                                  ║
+║──────────────────────────────────────────────────────────────────────────────║
+║Config: 3 paths loaded                                                        ║
+║~/.config/disc-cleaner/disk-clean.toml                                        ║
+║                                                                              ║
+║  Bun cache          Packages Bun downloaded. Bun downloads them again when n…║
+║  Old Node versions  Node versions installed by nvm, except the one in use.   ║
+║  nvm cache          Archives and sources nvm downloaded.                     ║
+║                                                                              ║
+║Press Scan to look for files.                                                 ║
+║Nothing is deleted until you confirm.                                         ║
+║──────────────────────────────────────────────────────────────────────────────║
+║[ Scan ] [ Exit ]                                                             ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+```
+
+Scan, running:
+
+```
+╔══════════════════════════════════════════════════════════════════════════════╗
+║SCANNING...                                                                   ║
+║──────────────────────────────────────────────────────────────────────────────║
+║[+] Bun cache                                                       7.7G     4║
+║[o] Old Node versions                                              checking...║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║──────────────────────────────────────────────────────────────────────────────║
+║█████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  33%         ║
+║Checking 2 of 3: Old Node versions                                            ║
+║──────────────────────────────────────────────────────────────────────────────║
+║[ Stop ]                                                                      ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+```
+
+Scan result:
+
+```
+╔══════════════════════════════════════════════════════════════════════════════╗
+║SCAN RESULT                                                                   ║
+║──────────────────────────────────────────────────────────────────────────────║
+║[X] Bun cache                                                       7.7G     4║
+║[X] Old Node versions                                               639M     3║
+║[X] nvm cache                                                       931M     2║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║──────────────────────────────────────────────────────────────────────────────║
+║Sel: 3   Will free: 9.2G                                                      ║
+║──────────────────────────────────────────────────────────────────────────────║
+║[ Clean ] [ Exit ]                                                            ║
+╚══════════════════════════════════════════════════════════════════════════════╝
 ```
 
 ## Config

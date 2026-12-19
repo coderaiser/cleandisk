@@ -14,7 +14,7 @@ RESULT = 'result'
 CLEANING = 'cleaning'
 DONE = 'done'
 STOPPED = 'stopped'
-SPINNER = '|/-\\'
+SPINNER = '.oOo'
 
 CHECKED = 'checked'
 CHECKING = 'checking'
