@@ -4,6 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from tapify import test
+from textual import _wait
 from textual.widgets import Button, Static
 
 from disc_cleaner.core.config import Config, Target
@@ -13,6 +14,8 @@ from disc_cleaner.tui.state import CLEANING, DONE, RESULT, SCANNING, START, STOP
 
 SIZE = (40, 24)
 VERSION = '9.9.9'
+
+_wait.SLEEP_GRANULARITY = 0.002
 
 
 def _free(_path):
@@ -215,9 +218,12 @@ def _(t):
 def _(t):
     async def scenario(app, pilot, root):
         await pilot.press('s')
+        await pilot.pause()
         await pilot.click('#stop')
+        await pilot.pause()
         stopped = phase(app)
         await pilot.click('#resume')
+        await pilot.pause()
 
         return stopped, phase(app)
 
