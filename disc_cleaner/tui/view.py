@@ -191,7 +191,10 @@ def _result(session, cursor, inner):
         footer=(
             f'Sel: {session.selected_count}   Will free: {compact_size(session.selected_size)}',
         ),
-        buttons=_menu_buttons(Button('clean', 'Clean', session.can_clean)),
+        buttons=_menu_buttons(
+            Button('clean', 'Clean', session.can_clean),
+            Button('rescan', 'Rescan'),
+        ),
         cursor=min(cursor, len(found) - 1) if found else None,
     )
 
@@ -271,3 +274,15 @@ def confirm_lines(session):
         '',
         last,
     )
+
+
+STOPS = {SCANNING: 'The scan stops.', CLEANING: 'The cleanup stops.'}
+
+
+def exit_lines(session):
+    lines = ('Exit Disk Cleaner?',)
+
+    if session.phase in STOPS:
+        return (*lines, '', STOPS[session.phase])
+
+    return lines

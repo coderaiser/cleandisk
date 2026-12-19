@@ -157,9 +157,52 @@ def _(t):
         '-c, --version',
         '-n, --dry-run',
         '-y, --yes',
+        '-v, --verbose',
+        '-a, --all',
+        '--json',
         '-f, --config',
         'scan',
         'clean',
     )
     t.ok(all(name in USAGE for name in names))
+    t.end()
+
+
+@test('args: -v and --verbose')
+def _(t):
+    expected = (True, True)
+    t.deep_equal((parse_args(['-v']).verbose, parse_args(['--verbose']).verbose), expected)
+    t.end()
+
+
+@test('args: -a and --all')
+def _(t):
+    expected = (True, True)
+    t.deep_equal((parse_args(['-a']).show_all, parse_args(['--all']).show_all), expected)
+    t.end()
+
+
+@test('args: --json with scan')
+def _(t):
+    args = parse_args(['scan', '--json'])
+    expected = (True, None)
+    t.deep_equal((args.json, args.error), expected)
+    t.end()
+
+
+@test('args: --json without scan is an error')
+def _(t):
+    expected = '--json works only with scan'
+    t.deep_equal(
+        (parse_args(['--json']).error, parse_args(['clean', '--json']).error),
+        (expected, expected),
+    )
+    t.end()
+
+
+@test('args: the new flags are off by default')
+def _(t):
+    args = parse_args([])
+    expected = (False, False, False)
+    t.deep_equal((args.verbose, args.show_all, args.json), expected)
     t.end()

@@ -48,6 +48,8 @@ or macOS.
 disc-cleaner                 # full screen mode on a terminal, plain `clean` in a pipe
 disc-cleaner ui              # full screen mode
 disc-cleaner scan            # what can go? delete nothing
+disc-cleaner scan -v         # the same with paths, what stays and the config
+disc-cleaner scan --json     # the same as data, for scripts
 disc-cleaner clean --dry-run # run the clean steps without deleting
 disc-cleaner clean --yes     # clean without asking
 disc-cleaner scan -f my.toml # use your own list
@@ -72,107 +74,168 @@ options:
                      disk-clean.toml, or the built-in list)
   -n, --dry-run      show what would be freed, delete nothing
   -y, --yes          do not ask for confirmation
+  -v, --verbose      add paths, what stays, time and free space
+  -a, --all          also list targets with nothing to free
+      --json         print the scan as JSON (scan only)
   -h, --help         print this help
   -c, --version      print the version
-```
-
-### `--version`
-
-```
-$ disc-cleaner --version
-v0.1.0
 ```
 
 ### `scan`
 
 The examples run against a sandbox that holds sparse sample files. On your
-machine the sizes and paths come from your own disk. The output is the final
-state of the live progress bars.
+machine the sizes and paths come from your own disk.
+
+One line per target and a total. Nothing else:
 
 ```
 $ disc-cleaner scan
-🔍  Scan
-   ──────────────────────────────────────────────────
-   📄 built-in defaults
-   🍞 Bun cache                                                             7.7G
-      /home/user/bun/cache
-   🟢 Old Node versions                                                   872.0M
-      /home/user/nvm/versions/node
-      keeping v26.15.1
-   📦 nvm cache                                                           931.0M
-      /home/user/nvm/.cache
-   ──────────────────────────────────────────────────
-   💾 Can free: 9.4G in 10 files
+Bun cache            7.7G
+Old Node versions  872.0M
+nvm cache          931.0M
+total                9.5G  10 files
 ```
 
-### `clean --dry-run`
+- The names are on the left, the sizes line up on the right.
+- A target with nothing to free (`0B`) or with a missing path is not listed. `--all` lists it.
+- A blocked target is always listed, in red on a terminal, with the reason. The exit code is `1`.
+- A line never wraps: a long name is cut to the width of the terminal (`COLUMNS`).
+
+`-v` (`--verbose`) adds the path of every target, what stays, and the config.
+`~` is the home directory. A path that does not fit loses its start, not its middle,
+because the end of a path is the part you look at:
+
+```
+$ disc-cleaner scan -v
+Bun cache            7.7G  ~/bun/cache
+Old Node versions  872.0M  ~/nvm/versions/node  keep v26.15.1
+nvm cache          931.0M  ~/nvm/.cache
+total                9.5G  10 files
+config: built-in defaults
+```
+
+`--all` lists the targets with nothing to free. Here the nvm cache is empty,
+so without `--all` its line is not there:
+
+```
+$ disc-cleaner scan
+Bun cache            7.7G
+Old Node versions  872.0M
+total                8.6G  8 files
+```
+
+```
+$ disc-cleaner scan --all
+Bun cache            7.7G
+Old Node versions  872.0M
+nvm cache              0B
+total                8.6G  8 files
+```
+
+`--json` prints the scan as data for scripts and nothing else. It works with `scan` only.
+`status` is `ok`, `missing` or `blocked`. `path` is `null` when the path cannot be resolved.
+`size` is in bytes:
+
+```
+$ disc-cleaner scan --json
+{
+  "config": "built-in defaults",
+  "size": 10157555712,
+  "count": 10,
+  "targets": [
+    {
+      "id": "bun-cache",
+      "title": "Bun cache",
+      "status": "ok",
+      "reason": "",
+      "path": "/home/user/bun/cache",
+      "size": 8266973184,
+      "count": 4,
+      "kept": []
+    },
+    {
+      "id": "node-versions",
+      "title": "Old Node versions",
+      "status": "ok",
+      "reason": "",
+      "path": "/home/user/nvm/versions/node",
+      "size": 914358272,
+      "count": 4,
+      "kept": [
+        "v26.15.1"
+      ]
+    },
+    {
+      "id": "nvm-cache",
+      "title": "nvm cache",
+      "status": "ok",
+      "reason": "",
+      "path": "/home/user/nvm/.cache",
+      "size": 976224256,
+      "count": 2,
+      "kept": []
+    }
+  ]
+}
+```
+
+### `clean`
+
+One line per target, then the total. On a terminal a progress bar runs while a
+target is being cleaned, and its result line takes its place. In a pipe or a log
+file there is no progress output at all.
+
+`--dry-run` runs the same steps and deletes nothing:
 
 ```
 $ disc-cleaner clean --dry-run
-🧹  Disk cleaner
-   🔍 dry run: nothing will be deleted
-
-🔍  Scan
-   ──────────────────────────────────────────────────
-   📄 built-in defaults
-   🍞 Bun cache                                                             7.7G
-      /home/user/bun/cache
-   🟢 Old Node versions                                                   872.0M
-      /home/user/nvm/versions/node
-      keeping v26.15.1
-   📦 nvm cache                                                           931.0M
-      /home/user/nvm/.cache
-   ──────────────────────────────────────────────────
-   💾 Can free: 9.4G in 10 files
-
-🍞  Step 1/3  Bun cache
-   ──────────────────────────────────────────────────
-   /home/user/bun/cache
-   ████████████████████████████ 100.0%  done
-   ✅ would free 7.7G
-
-🟢  Step 2/3  Old Node versions
-   ──────────────────────────────────────────────────
-   /home/user/nvm/versions/node
-   ████████████████████████████ 100.0%  done
-   ✅ would free 872.0M
-
-📦  Step 3/3  nvm cache
-   ──────────────────────────────────────────────────
-   /home/user/nvm/.cache
-   ████████████████████████████ 100.0%  done
-   ✅ would free 931.0M
-
-──────────────────────────────────────────────────────
-🎉  Done in 0.0s
-   💾 Would free: 9.4G
-   📊 Free space: 12.3G → 12.3G
+Bun cache            7.7G  would free
+Old Node versions  872.0M  would free
+nvm cache          931.0M  would free
+would free           9.5G
 ```
 
-### `clean --yes`
-
-Same steps, but the files are deleted. Without `--yes` the tool shows the scan,
-then asks `Continue? [y/N]`. Any answer except `y` or `yes` cancels.
+Without `--yes` the tool lists what it found and asks one line. Any answer except
+`y` or `yes` cancels:
 
 ```
-$ disc-cleaner clean --yes
-...
-🎉  Done in 0.0s
-   💾 Freed: 9.4G
-   📊 Free space: 12.3G → 12.3G
+$ disc-cleaner clean
+Bun cache            7.7G
+Old Node versions  872.0M
+nvm cache          931.0M
+Free 9.5G? [y/N] y
+Bun cache            7.7G  freed
+Old Node versions  872.0M  freed
+nvm cache          931.0M  freed
+freed                9.5G
+```
+
+`--yes` skips the question. `-v` adds the paths, the time, and the free space before and after:
+
+```
+$ disc-cleaner clean --yes -v
+Bun cache            7.7G  freed  ~/bun/cache
+Old Node versions  872.0M  freed  ~/nvm/versions/node  keep v26.15.1
+nvm cache          931.0M  freed  ~/nvm/.cache
+freed                9.5G
+done in 0.0s
+free space  9.9G → 9.9G
 ```
 
 The sandbox files are sparse, so the free space does not change in this example.
 On a real disk the second number is larger.
 
+When there is nothing to free, `clean` prints `total  0B  0 files` and does not ask.
+
 ### Unknown option
 
 ```
 $ disc-cleaner --nope
-❌ unknown option: --nope
+error: unknown option: --nope
 usage: disc-cleaner [command] [options]
 ...
 ```
+
 
 ## Full screen mode
 
@@ -191,6 +254,7 @@ The flow:
    appears as soon as it is checked. The bar splits 100% over the paths and moves as each one ends.
    `Stop` ends it, `Resume` goes on.
 3. **Scan result**: the found items, each with a checkbox, a size and a file count.
+   `Clean` removes the selected ones, `Rescan` checks every path again, `Exit` asks first.
 4. **Confirm**: says how many items and how many bytes. It cannot be undone.
 5. **Clean**: only the selected items. `[v]` done, `[*]` working, `[ ]` waiting.
 6. **Done**: the freed size and the free space before and after.
@@ -205,8 +269,8 @@ The flow:
 | `Tab` `Shift+Tab`, `Left` `Right` or `h` `l` | move between buttons |
 | `Enter` | press the focused button |
 | `Esc` | stop the running scan or clean |
-| `R` | resume |
-| `E` `Q` `F10` | exit |
+| `R` | resume a stopped scan or clean, or rescan on the result screen |
+| `E` `Q` `F10` | exit (asks `Yes, exit` or `Cancel` first) |
 | `M` | menu (Scan, Config, Exit) |
 
 A tap on a terminal is a mouse click: a tap on a button presses it, and a tap on a row selects or clears it.
@@ -279,7 +343,7 @@ Scan result:
 ║──────────────────────────────────────║
 ║Sel: 3   Will free: 9.2G              ║
 ║──────────────────────────────────────║
-║[ Clean ] [ Exit ]                    ║
+║[ Clean ] [ Rescan ] [ Exit ]         ║
 ╚══════════════════════════════════════╝
 ```
 
@@ -390,6 +454,28 @@ Menu (`M`):
 ╚══════════════════════════════════════╝
 ```
 
+Exit asks first (`Q`, `E`, `F10` or the Exit button):
+
+```
+╔══════════════════════════════════════╗
+║DONE                                  ║
+║──────────────────────────────────────║
+║[v] Bun cache                7.7G done║
+║[v] Old Node versions        639M done║
+║[v] nvm cache                931M done║
+║                                      ║
+║                                      ║
+╔══════════════════════════════════════╗
+║EXIT                                  ║
+║──────────────────────────────────────║
+║Exit Disk Cleaner?                    ║
+║──────────────────────────────────────║
+║[ Yes, exit ] [ Cancel ]              ║
+╚══════════════════════════════════════╝
+║[ Scan again ] [ Exit ]               ║
+╚══════════════════════════════════════╝
+```
+
 ### Wide screen
 
 From 80 columns the screen takes the whole width. The rows, the bar and the rules stretch,
@@ -454,7 +540,7 @@ Scan result:
 ║──────────────────────────────────────────────────────────────────────────────║
 ║Sel: 3   Will free: 9.2G                                                      ║
 ║──────────────────────────────────────────────────────────────────────────────║
-║[ Clean ] [ Exit ]                                                            ║
+║[ Clean ] [ Rescan ] [ Exit ]                                                 ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 ```
 
@@ -536,7 +622,7 @@ Rules the tool enforces:
 |------|---------|
 | `0` | cleaned, cancelled, scanned, or a dry run |
 | `1` | a target is blocked, or an entry could not be removed |
-| `2` | unknown option or command |
+| `2` | unknown option or command, or `--json` without `scan` |
 | `3` | the config cannot be read or is not valid |
 | `130` | stopped with `Ctrl+C` |
 
@@ -545,12 +631,12 @@ Rules the tool enforces:
 | Variable | Meaning |
 |----------|---------|
 | `XDG_CONFIG_HOME` | where the user config lives |
-| `NO_COLOR` | turn colors and the live bar off |
+| `NO_COLOR` | turn colors and the progress bar off |
 | `COLUMNS` | the output fits this width, down to 20 columns |
 
 The built-in config also reads `NVM_DIR`, `BUN_INSTALL_CACHE_DIR` and `BUN_INSTALL`.
-In a pipe or a log file there is no live bar. The tool prints one line for every
-10 percent of progress.
+In a pipe or a log file there are no colors and no progress bar: the output is the
+lines of the report and nothing else.
 
 ## Architecture
 

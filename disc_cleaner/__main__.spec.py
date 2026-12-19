@@ -1,4 +1,5 @@
 import io
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -154,7 +155,7 @@ def _(t):
             result['versions'],
             result['bun'],
             result['nvm'],
-            _has(result['out'], 'Bun cache', 'Old Node', 'Can free: 300B'),
+            _has(result['out'], 'Bun cache', 'Old Node', 'total', '300B  3 files'),
         ),
         expected,
     )
@@ -169,6 +170,55 @@ def _(t):
     t.end()
 
 
+@test('main: scan prints one line per target and the total, nothing else')
+def _(t):
+    out = _run(['scan'])['out']
+    lines = out.splitlines()
+    expected = (4, 'total      300B  3 files', False)
+    t.deep_equal(
+        (len(lines), lines[-1], '🔍' in out or '─' in out),
+        expected,
+    )
+    t.end()
+
+
+@test('main: scan -v shows the config and the paths')
+def _(t):
+    result = _run(['scan', '-v'])
+    t.ok(_has(result['out'], 'config: ', 'mine.toml', 'keep v2.0.0', '/nvm/versions/node'))
+    t.end()
+
+
+@test('main: scan --json is data only')
+def _(t):
+    result = _run(['scan', '--json'])
+    data = json.loads(result['out'])
+    expected = (exit_codes.OK, 300, 3, ['bun', 'node', 'nvm'])
+    t.deep_equal(
+        (result['code'], data['size'], data['count'], [item['id'] for item in data['targets']]),
+        expected,
+    )
+    t.end()
+
+
+@test('main: scan --all lists the targets with nothing to free')
+def _(t):
+    with_all = _run(['scan', '--all'], current='v1.0.0')
+    t.ok(_has(with_all['out'], 'Old Node', '100B'))
+    t.end()
+
+
+@test('main: --json without scan is an error')
+def _(t):
+    result = _run(['clean', '--json'])
+    expected = (exit_codes.INVALID_OPTION, ['v1.0.0', 'v2.0.0'], True)
+    t.deep_equal(
+        (result['code'], result['versions'], _has(result['out'], '--json works only with scan')),
+        expected,
+    )
+    t.end()
+
+
 @test('main: --dry-run deletes nothing')
 def _(t):
     result = _run(['--dry-run'])
@@ -179,7 +229,7 @@ def _(t):
             result['versions'],
             result['bun'],
             result['nvm'],
-            _has(result['out'], 'dry run', 'Would free: 300B'),
+            _has(result['out'], 'would free', '300B') and 'dry run' not in result['out'],
         ),
         expected,
     )
@@ -196,11 +246,75 @@ def _(t):
             result['versions'],
             result['bun'],
             result['nvm'],
-            _has(result['out'], 'Freed: 300B', 'Free space: 1.0G'),
+            _has(result['out'], 'freed', '300B') and 'Free space' not in result['out'],
         ),
         expected,
     )
     t.end()
+
+
+@test('main: the question is one line with the size')
+def _(t):
+    prompts = []
+
+    def ask(prompt):
+        prompts.append(prompt)
+
+        return 'n'
+
+    result = _run([], inject={'ask': ask})
+    expected = (['Free 300B? [y/N] '], True)
+    t.deep_equal(
+        (prompts, _has(result['out'], 'Bun cache', 'nvm cache') and 'total' not in result['out']),
+        expected,
+    )
+    t.end()
+
+
+@test('main: --yes prints the freed lines and the total only')
+def _(t):
+    out = _run(['--yes'])['out']
+    result = out.splitlines()
+    expected = [
+        'Bun cache  100B  freed',
+        'Old Node   100B  freed',
+        'nvm cache  100B  freed',
+        'freed      300B',
+    ]
+    t.deep_equal(
+        result,
+        expected,
+    )
+    t.end()
+
+
+@test('main: -v adds the time and the free space')
+def _(t):
+    result = _run(['--yes', '-v'])
+    t.ok(_has(result['out'], 'done in ', 'free space  1.0G → 1.0G'))
+    t.end()
+
+
+@test('main: nothing to free does not ask')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        root = Path(name)
+        (root / 'empty').mkdir()
+        (root / 'c.toml').write_text('[[target]]\nid = "e"\ntitle = "E"\npath = "$E"\n')
+        stream = io.StringIO()
+        system = System(
+            env={'E': str(root / 'empty')},
+            home=root,
+            stream=stream,
+            ask=_raise(AssertionError('asked')),
+            variables={},
+            free=_free,
+            interactive=False,
+        )
+        code = main(['clean', '--config', str(root / 'c.toml')], system=system)
+        expected = (exit_codes.OK, 'total  0B  0 files\n')
+        t.deep_equal((code, stream.getvalue()), expected)
+        t.end()
 
 
 @test('main: answer y cleans')
@@ -304,7 +418,7 @@ def _(t):
             variables={'node_version': lambda: 'v2.0.0'},
             free=_free,
         )
-        code = main(['scan'], system=system)
+        code = main(['scan', '-v'], system=system)
         expected = (exit_codes.OK, True)
         t.deep_equal(
             (code, _has(stream.getvalue(), 'built-in defaults', 'Bun cache', 'Old Node versions')),
@@ -367,7 +481,7 @@ def _(t):
 def _(t):
     result, apps = _ui_run(['--dry-run'], interactive=False)
     expected = (0, True)
-    t.deep_equal((len(apps), _has(result['out'], 'dry run')), expected)
+    t.deep_equal((len(apps), _has(result['out'], 'would free')), expected)
     t.end()
 
 
@@ -375,7 +489,7 @@ def _(t):
 def _(t):
     result, apps = _ui_run(['scan'], interactive=True)
     expected = (0, True)
-    t.deep_equal((len(apps), _has(result['out'], 'Can free')), expected)
+    t.deep_equal((len(apps), _has(result['out'], 'total')), expected)
     t.end()
 
 

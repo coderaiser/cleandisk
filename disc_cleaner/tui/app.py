@@ -23,7 +23,7 @@ from textual.widgets import Button, OptionList, Static
 from disc_cleaner.tui.format import WIDTH
 from disc_cleaner.tui.state import CLEANING, RESULT, SCANNING, STOPPED
 from disc_cleaner.tui.texts import MENU
-from disc_cleaner.tui.view import confirm_lines, render
+from disc_cleaner.tui.view import confirm_lines, exit_lines, render
 
 BUSY = (SCANNING, CLEANING)
 RULE = '─' * 400
@@ -31,10 +31,11 @@ WIDE_SCREEN = 80
 WINDOW_WIDE = 60
 RED = '#aa0000'
 CURSOR = 'black on #00aaaa'
-BUTTONS = ('clean', 'scan', 'stop', 'resume', 'exit')
-FOCUS_ORDER = ('clean', 'resume', 'stop', 'scan', 'exit')
+BUTTONS = ('clean', 'rescan', 'scan', 'stop', 'resume', 'exit')
+FOCUS_ORDER = ('clean', 'resume', 'stop', 'scan', 'rescan', 'exit')
 OWN_ACTIONS = {
     'scan',
+    'rescan',
     'clean',
     'stop',
     'resume',
@@ -217,18 +218,20 @@ class ConfirmModal(Window):
         Binding('y', 'yes'),
     ]
 
-    def __init__(self, lines):
+    def __init__(self, lines, title='CONFIRM CLEANUP', yes='Yes, clean'):
         super().__init__()
         self.lines = lines
+        self.heading = title
+        self.yes = yes
 
     def compose(self):
         with Vertical(classes='window'):
-            yield Static(Text('CONFIRM CLEANUP'), id='modal-title')
+            yield Static(Text(self.heading), id='modal-title')
             yield Static(RULE, classes='rule')
             yield Static(Text('\n'.join(self.lines)), id='confirm-text')
             yield Static(RULE, classes='rule')
             with Horizontal(classes='actions'):
-                yield _button('Yes, clean', 'yes')
+                yield _button(self.yes, 'yes')
                 yield _button('Cancel', 'cancel')
 
     def on_button_pressed(self, event):
@@ -287,6 +290,7 @@ class DiskCleanerApp(App):
         Binding('f10', 'exit'),
         Binding('escape', 'stop'),
         Binding('r', 'resume'),
+        Binding('r', 'rescan'),
         Binding('up', 'cursor(-1)'),
         Binding('down', 'cursor(1)'),
         Binding('space', 'select_row'),
@@ -435,6 +439,7 @@ class DiskCleanerApp(App):
         phase = self.session.phase
         rules = {
             'scan': phase not in BUSY,
+            'rescan': phase == RESULT,
             'clean': phase == RESULT and self.session.can_clean,
             'stop': phase in BUSY,
             'resume': phase == STOPPED,
@@ -510,5 +515,12 @@ class DiskCleanerApp(App):
         ]
         self.push_screen(InfoModal('CONFIG', lines))
 
+    def action_rescan(self):
+        self.action_scan()
+
     def action_exit(self):
-        self.exit()
+        self.push_screen(ConfirmModal(exit_lines(self.session), 'EXIT', 'Yes, exit'), self._left)
+
+    def _left(self, yes):
+        if yes:
+            self.exit()

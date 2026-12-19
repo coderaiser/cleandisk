@@ -2,7 +2,7 @@ import io
 
 from tapify import test
 
-from disc_cleaner.cli.console import Ui, bar_line, columns, short, use_color
+from disc_cleaner.cli.console import Ui, bar_line, columns, short, short_left, tilde, use_color
 
 
 def _ui(*, color=False, columns=80):
@@ -29,6 +29,61 @@ def _(t):
 def _(t):
     result = short('abcdefghij', 3)
     t.equal(result, 'abc')
+    t.end()
+
+
+@test('ui: short_left: fits')
+def _(t):
+    result = short_left('abc', 10)
+    t.equal(result, 'abc')
+    t.end()
+
+
+@test('ui: short_left: keeps the end and cuts the start')
+def _(t):
+    result = short_left('abcdefghij', 6)
+    t.equal(result, '…fghij')
+    t.end()
+
+
+@test('ui: short_left: tiny room keeps the end')
+def _(t):
+    result = short_left('abcdefghij', 3)
+    t.equal(result, 'hij')
+    t.end()
+
+
+@test('ui: short_left: no room gives nothing')
+def _(t):
+    t.not_ok(short_left('abc', 0))
+    t.end()
+
+
+@test('ui: tilde: the home directory is ~')
+def _(t):
+    result = tilde('/home/me', '/home/me')
+    t.equal(result, '~')
+    t.end()
+
+
+@test('ui: tilde: a path inside home starts with ~/')
+def _(t):
+    result = tilde('/home/me/.bun/cache', '/home/me')
+    t.equal(result, '~/.bun/cache')
+    t.end()
+
+
+@test('ui: tilde: a root home changes nothing')
+def _(t):
+    result = tilde('/usr/lib', '/')
+    t.equal(result, '/usr/lib')
+    t.end()
+
+
+@test('ui: tilde: a sibling of home is not changed')
+def _(t):
+    result = tilde('/home/me2/x', '/home/me')
+    t.equal(result, '/home/me2/x')
     t.end()
 
 
@@ -77,23 +132,13 @@ def _(t):
     t.end()
 
 
-@test('ui: header: emoji, title and rule')
-def _(t):
-    ui, stream = _ui(columns=40)
-    ui.header('🍞', 'Step')
-    result = stream.getvalue()
-    t.equal(result, f'\n🍞  Step\n   {"─" * 36}\n')
-    t.end()
-
-
-@test('ui: bar: plain output prints a line per 10 percent')
+@test('ui: bar: plain output prints nothing')
 def _(t):
     ui, stream = _ui()
     ui.bar(0.01, 'a')
-    ui.bar(0.05, 'b')
-    ui.bar(0.5, 'c')
-    result = len(stream.getvalue().splitlines())
-    t.equal(result, 2)
+    ui.bar(0.5, 'b')
+    ui.end_bar()
+    t.not_ok(stream.getvalue())
     t.end()
 
 
@@ -105,23 +150,12 @@ def _(t):
     t.end()
 
 
-@test('ui: end_bar: tty adds a newline and resets')
+@test('ui: end_bar: tty clears the line, the next row takes its place')
 def _(t):
     ui, stream = _ui(color=True)
     ui.end_bar()
     result = stream.getvalue()
-    t.equal(result, '\n')
-    t.end()
-
-
-@test('ui: end_bar: plain only resets the step counter')
-def _(t):
-    ui, stream = _ui()
-    ui.bar(0.5, 'a')
-    ui.end_bar()
-    ui.bar(0.5, 'a')
-    result = len(stream.getvalue().splitlines())
-    t.equal(result, 2)
+    t.equal(result, '\r\033[2K')
     t.end()
 
 

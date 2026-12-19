@@ -165,7 +165,7 @@ def _(t):
             shown(app),
         )
 
-    expected = ('SCAN RESULT', True, 'Sel: 2   Will free: 35B', ['clean', 'exit'])
+    expected = ('SCAN RESULT', True, 'Sel: 2   Will free: 35B', ['clean', 'rescan', 'exit'])
     result = drive(scenario)
     t.deep_equal(result, expected)
     t.end()
@@ -570,6 +570,7 @@ def _(t):
         exits = Exits(app)
         await pilot.press('m', 'down', 'down', 'enter')
         await pilot.pause()
+        await pilot.press('y')
         await pilot.pause()
 
         return len(exits.calls)
@@ -584,8 +585,9 @@ def _(t):
 def _(t):
     async def scenario(app, pilot, root):
         exits = Exits(app)
-        await pilot.press('q')
+        await pilot.press('q', 'y')
         await pilot.click('#exit')
+        await pilot.press('y')
 
         return len(exits.calls)
 
@@ -619,7 +621,7 @@ def _(t):
     t.end()
 
 
-@test('app: the result screen fits 40 columns: two buttons, no scrollbar')
+@test('app: the result screen fits 40 columns: three buttons, no scrollbar')
 def _(t):
     async def scenario(app, pilot, root):
         await scanned(app, pilot)
@@ -633,7 +635,7 @@ def _(t):
         )
 
     result = drive(scenario)
-    expected = (2, True, False)
+    expected = (3, True, False)
 
     t.deep_equal(result, expected)
     t.end()
@@ -717,7 +719,7 @@ def _(t):
         return order
 
     result = drive(scenario)
-    expected = ['clean', 'exit', 'clean', 'exit']
+    expected = ['clean', 'rescan', 'exit', 'clean']
 
     t.deep_equal(result, expected)
     t.end()
@@ -1487,7 +1489,7 @@ RED = '#aa0000'
 def _(t):
     async def scenario(app, pilot, root):
         exits = Exits(app)
-        await pilot.press('e')
+        await pilot.press('e', 'y')
 
         return len(exits.calls)
 
@@ -1505,7 +1507,11 @@ def _(t):
 
         return [(button.label.plain[2], button.label.spans) for button in buttons]
 
-    expected = [('C', [Span(2, 3, RED)]), ('E', [Span(2, 3, RED)])]
+    expected = [
+        ('C', [Span(2, 3, RED)]),
+        ('R', [Span(2, 3, RED)]),
+        ('E', [Span(2, 3, RED)]),
+    ]
     result = drive(scenario)
     t.deep_equal(result, expected)
     t.end()
@@ -1599,6 +1605,7 @@ def _(t):
         await pilot.press('escape')
         await pilot.press('m', 'e')
         await pilot.pause()
+        await pilot.press('y')
         await pilot.pause()
         await pilot.press('m', 's')
         await pilot.pause()
@@ -1763,5 +1770,167 @@ def _(t):
         'Nothing is deleted until you confirm.',
     ]
     result = drive(scenario)
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: Exit asks first, and nothing closes until the answer is yes')
+def _(t):
+    async def scenario(app, pilot, root):
+        exits = Exits(app)
+        await pilot.press('q')
+        await pilot.pause()
+        asked = (len(app.screen_stack), text(app, '#modal-title'), len(exits.calls))
+        await pilot.press('y')
+        await pilot.pause()
+
+        return asked, len(exits.calls)
+
+    result = drive(scenario)
+    expected = ((2, 'EXIT', 0), 1)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: Cancel, C and Escape keep the program open')
+def _(t):
+    async def scenario(app, pilot, root):
+        exits = Exits(app)
+        closed = []
+
+        for key in ('c', 'escape'):
+            await pilot.press('q', key)
+            await pilot.pause()
+            closed.append(len(app.screen_stack))
+
+        await pilot.press('q')
+        await pilot.pause()
+        await pilot.click('#cancel')
+        await pilot.pause()
+        closed.append(len(app.screen_stack))
+
+        return closed, len(exits.calls)
+
+    result = drive(scenario)
+    expected = ([1, 1, 1], 0)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: F10 and the Exit button ask too')
+def _(t):
+    async def scenario(app, pilot, root):
+        exits = Exits(app)
+        await pilot.press('f10')
+        await pilot.pause()
+        first = len(app.screen_stack)
+        await pilot.press('escape')
+        await pilot.click('#exit')
+        await pilot.pause()
+
+        return first, len(app.screen_stack), len(exits.calls)
+
+    result = drive(scenario)
+    expected = (2, 2, 0)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: Exit says that a running scan stops')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('s')
+        app.tick()
+        await pilot.press('f10')
+        await pilot.pause()
+
+        return text(app, '#confirm-text')
+
+    result = drive(scenario)
+
+    t.equal(result, 'Exit Disk Cleaner?\n\nThe scan stops.')
+    t.end()
+
+
+@test('app: Exit while the screen below keeps working is not blocked by it')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('s')
+        await pilot.press('f10')
+        await pilot.pause()
+        await pilot.press('s')
+        await pilot.pause()
+
+        return phase(app), len(app.screen_stack)
+
+    result = drive(scenario)
+    expected = (SCANNING, 2)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: the result screen has Clean, Rescan and Exit in a row')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+
+        return shown(app), app.query_one('#rescan').label.plain
+
+    result = drive(scenario)
+    expected = (['clean', 'rescan', 'exit'], '[ Rescan ]')
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: the Rescan button scans again from the start')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+        await pilot.click('#rescan')
+        await pilot.pause()
+
+        return phase(app), len(app.session.scans), shown(app)
+
+    result = drive(scenario)
+    expected = (SCANNING, 0, ['stop'])
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: R rescans on the result screen, and does nothing on the start screen')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('r')
+        before = phase(app)
+        await scanned(app, pilot)
+        await pilot.press('r')
+
+        return before, phase(app)
+
+    result = drive(scenario)
+    expected = (START, SCANNING)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: Rescan keeps a red first letter, and Rescan is focused when Clean is off')
+def _(t):
+    async def scenario(app, pilot, root):
+        await scanned(app, pilot)
+        await pilot.press('x', 'down', 'x')
+        await pilot.pause()
+
+        return app.query_one('#rescan').label.spans, app.focused.id
+
+    result = drive(scenario)
+    expected = ([Span(2, 3, RED)], 'rescan')
+
     t.deep_equal(result, expected)
     t.end()

@@ -32,6 +32,32 @@ def short(text, room):
     return text[:head] + '…' + text[-(keep - head) :]
 
 
+def short_left(text, room):
+    """Shorten text to `room` characters and keep the end: the part of a path that matters."""
+    text = str(text)
+
+    if len(text) <= room:
+        return text
+
+    if room < MIN_ELLIPSIS_ROOM:
+        return text[len(text) - max(room, 0) :]
+
+    return '…' + text[len(text) - (room - 1) :]
+
+
+def tilde(path, home):
+    """Write the home directory as `~`."""
+    path, base = str(path), str(home).rstrip('/')
+
+    if not base:
+        return path
+
+    if path == base:
+        return '~'
+
+    return '~' + path[len(base) :] if path.startswith(base + '/') else path
+
+
 def bar_line(ratio, label, width, paint=lambda _code, text: text):
     """One progress line that fits `width` terminal columns."""
     avail = width - 1
@@ -49,7 +75,6 @@ class Ui:
         self.stream = stream
         self.color = color
         self.columns = columns
-        self._last_step = -1
 
     def paint(self, code, text):
         return f'\033[{code}m{text}\033[0m' if self.color else text
@@ -75,27 +100,15 @@ class Ui:
     def write(self, text):
         self.stream.write(f'{text}\n')
 
-    def header(self, emoji, title):
-        self.write(f'\n{emoji}  {self.bold(title)}')
-        self.write(self.dim('   ' + '─' * min(50, self.columns() - 4)))
-
     def bar(self, ratio, label=''):
-        line = bar_line(ratio, label, self.columns(), self.paint)
-
-        if self.color:
-            self.stream.write(f'\r\033[2K{line}')
-            self.stream.flush()
-
+        """A live progress line. Only on a terminal: a pipe and a log get nothing."""
+        if not self.color:
             return
 
-        step = int(ratio * 10)
-
-        if step != self._last_step:
-            self.write(line)
-            self._last_step = step
+        self.stream.write(f'\r\033[2K{bar_line(ratio, label, self.columns(), self.paint)}')
+        self.stream.flush()
 
     def end_bar(self):
+        """Clear the progress line: the result is written in its place."""
         if self.color:
-            self.stream.write('\n')
-
-        self._last_step = -1
+            self.stream.write('\r\033[2K')

@@ -7,7 +7,7 @@ from disc_cleaner.core.config import Config, Target
 from disc_cleaner.system import System
 from disc_cleaner.tui.format import INNER
 from disc_cleaner.tui.state import CLEANING, SCANNING, Session
-from disc_cleaner.tui.view import confirm_lines, render
+from disc_cleaner.tui.view import confirm_lines, exit_lines, render
 
 
 class Clock:
@@ -229,6 +229,7 @@ def _(t):
             ('Sel: 2   Will free: 35B',),
             [
                 ('clean', 'Clean', True),
+                ('rescan', 'Rescan', True),
                 ('exit', 'Exit', True),
             ],
         )
@@ -622,4 +623,31 @@ def _(t):
     with tempfile.TemporaryDirectory() as name:
         body = render(_many(Path(name), 1), 0, WIDE).body
         t.ok(any(line.rstrip() == '  Cache 0' for line in body))
+        t.end()
+
+
+@test('view: exit asks if the program should close')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        result = exit_lines(_session(Path(name)))
+        expected = ('Exit Disk Cleaner?',)
+        t.deep_equal(result, expected)
+        t.end()
+
+
+@test('view: exit says that a running scan stops')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        expected = ('Exit Disk Cleaner?', '', 'The scan stops.')
+        result = exit_lines(_scan(_session(Path(name)), 1))
+        t.deep_equal(result, expected)
+        t.end()
+
+
+@test('view: exit says that a running cleanup stops')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        expected = ('Exit Disk Cleaner?', '', 'The cleanup stops.')
+        result = exit_lines(_clean(Path(name), 1))
+        t.deep_equal(result, expected)
         t.end()

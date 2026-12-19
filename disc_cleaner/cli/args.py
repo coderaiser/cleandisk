@@ -16,6 +16,9 @@ options:
                      disk-clean.toml, or the built-in list)
   -n, --dry-run      show what would be freed, delete nothing
   -y, --yes          do not ask for confirmation
+  -v, --verbose      add paths, what stays, time and free space
+  -a, --all          also list targets with nothing to free
+      --json         print the scan as JSON (scan only)
   -h, --help         print this help
   -c, --version      print the version
 """
@@ -29,6 +32,11 @@ FLAGS = {
     '--dry-run': 'dry_run',
     '-y': 'yes',
     '--yes': 'yes',
+    '-v': 'verbose',
+    '--verbose': 'verbose',
+    '-a': 'show_all',
+    '--all': 'show_all',
+    '--json': 'json',
 }
 CONFIG_FLAGS = ('-f', '--config')
 COMMANDS = ('scan', 'clean', 'ui')
@@ -40,6 +48,9 @@ class Args:
     version: bool = False
     dry_run: bool = False
     yes: bool = False
+    verbose: bool = False
+    show_all: bool = False
+    json: bool = False
     command: str | None = None
     config: str | None = None
     error: str | None = None
@@ -54,6 +65,9 @@ def parse_args(argv):
 
         if args.error:
             break
+
+    if not args.error and args.json and args.command != 'scan':
+        args.error = '--json works only with scan'
 
     return args
 

@@ -8,7 +8,9 @@ from disc_cleaner.core.config import ConfigError, load_config
 from disc_cleaner.system import System
 
 SYSTEM = System()
-NEEDS_TEXTUAL = '❌ The full screen mode needs Textual. Install it: pip install "disc-cleaner[tui]"'
+NEEDS_TEXTUAL = (
+    'error: the full screen mode needs Textual. Install it: pip install "disc-cleaner[tui]"'
+)
 
 
 def ui_command(args, ui, config, source, system):
@@ -35,7 +37,7 @@ def main(argv=None, *, system=SYSTEM):
     ui = Ui(system.stream, color=use_color(system.stream, system.env))
 
     if args.error:
-        ui.write(ui.red(f'❌ {args.error}'))
+        ui.write(ui.red(f'error: {args.error}'))
         ui.write(USAGE.rstrip('\n'))
 
         return exit_codes.INVALID_OPTION
@@ -57,11 +59,11 @@ def main(argv=None, *, system=SYSTEM):
 
         return COMMANDS[command](args, ui, config, source, system)
     except ConfigError as error:
-        ui.write(ui.red(f'❌ config: {error}'))
+        ui.write(ui.red(f'error: config: {error}'))
 
         return exit_codes.CONFIG
     except KeyboardInterrupt:
-        ui.write(ui.yellow('\n⏹️  interrupted'))
+        ui.write(ui.yellow('\ninterrupted'))
 
         return exit_codes.INTERRUPTED
 
