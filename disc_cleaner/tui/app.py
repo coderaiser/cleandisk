@@ -4,6 +4,7 @@ This is the only module that imports Textual. It asks `view.render` what to show
 and tells the `Session` what the user did. It decides nothing about cleaning.
 """
 
+import asyncio
 from typing import ClassVar
 
 from rich.text import Text
@@ -16,17 +17,16 @@ from textual.messages import InBandWindowResize
 from textual.screen import ModalScreen
 from textual.widgets import Button, OptionList, Static
 
-from disc_cleaner import __version__
 from disc_cleaner.tui.format import INNER
 from disc_cleaner.tui.state import CLEANING, RESULT, SCANNING, STOPPED
-from disc_cleaner.tui.texts import HELP, MENU, about_lines
+from disc_cleaner.tui.texts import MENU
 from disc_cleaner.tui.view import confirm_lines, render
 
 BUSY = (SCANNING, CLEANING)
 RULE = '─' * INNER
 CURSOR = 'black on #00aaaa'
 BUTTONS = ('clean', 'scan', 'stop', 'resume', 'exit')
-FOCUS_ORDER = ('clean', 'resume', 'stop', 'scan')
+FOCUS_ORDER = ('clean', 'resume', 'stop', 'scan', 'exit')
 OWN_ACTIONS = {
     'scan',
     'clean',
@@ -36,8 +36,6 @@ OWN_ACTIONS = {
     'cursor_to',
     'select_row',
     'menu',
-    'help',
-    'about',
     'config',
     'exit',
 }
@@ -241,8 +239,6 @@ class DiskCleanerApp(App):
         Binding('m', 'menu'),
         Binding('q', 'exit'),
         Binding('f10', 'exit'),
-        Binding('f1', 'help'),
-        Binding('f2', 'about'),
         Binding('escape', 'stop'),
         Binding('r', 'resume'),
         Binding('up', 'cursor(-1)'),
@@ -257,16 +253,15 @@ class DiskCleanerApp(App):
         Binding('left', 'move_focus(-1)'),
         Binding('l', 'move_focus(1)'),
         Binding('right', 'move_focus(1)'),
-        Binding('question_mark', 'help'),
     ]
 
-    def __init__(self, session, *, interval=0.02, version=__version__):
+    def __init__(self, session, *, interval=0.02):
         super().__init__()
         self.session = session
         self.interval = interval
-        self.version = version
         self.cursor = 0
         self.current = None
+        self._probing = False
 
     def get_driver_class(self):  # pragma: no cover - a real terminal only
         driver = super().get_driver_class()
@@ -277,8 +272,6 @@ class DiskCleanerApp(App):
         with Vertical(id='frame'):
             with Horizontal(id='top'):
                 yield Static(id='title')
-                yield _button('Help', 'help')
-                yield _button('About', 'about')
 
             yield Static(RULE, classes='rule')
             yield Body(id='body')
@@ -328,9 +321,30 @@ class DiskCleanerApp(App):
 
     def tick(self):
         """Do one piece of the running work. A timer calls this."""
-        if self.session.phase in BUSY:
+        phase = self.session.phase
+
+        if phase == SCANNING:
+            self._start_probe()
+        elif phase == CLEANING:
             self.session.step()
+
+        if phase in BUSY:
             self.refresh_view()
+
+    def _start_probe(self):
+        """Scan the next path in a thread, so the screen and the Stop button stay alive."""
+        if not self._probing:
+            self._probing = True
+            self.run_worker(self._probe())
+
+    async def _probe(self):
+        try:
+            target, result = await asyncio.to_thread(self.session.probe)
+            self.session.accept(target, result)
+        finally:
+            self._probing = False
+
+        self.refresh_view()
 
     def check_action(self, action, parameters):  # noqa: ARG002 - Textual's signature
         if action not in OWN_ACTIONS:
@@ -407,12 +421,6 @@ class DiskCleanerApp(App):
     async def _chosen(self, key):
         if key:
             await self.run_action(key)
-
-    def action_help(self):
-        self.push_screen(InfoModal('HELP', HELP))
-
-    def action_about(self):
-        self.push_screen(InfoModal('ABOUT', about_lines(self.version)))
 
     def action_config(self):
         lines = [

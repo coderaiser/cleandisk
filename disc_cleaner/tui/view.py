@@ -69,9 +69,9 @@ def _scan_lines(session):
 
     for title, state, item in session.scan_rows:
         if state == CHECKING:
-            lines.append(row('[ ]', title, 'checking...'))
+            lines.append(row(f'[{session.spinner}]', title, 'checking...'))
         elif state != CHECKED:
-            lines.append(row('   ', title, 'pending'))
+            continue
         elif item.ok and item.entries:
             lines.append(row('[+]', title, _size_count(item)))
         else:
@@ -131,9 +131,6 @@ def _scanning(session, _cursor):
 def _notes(session):
     notes = []
 
-    if session.not_found:
-        notes.append('Not found: ' + ', '.join(session.not_found))
-
     if session.blocked:
         notes.append(
             'Blocked: ' + ', '.join(f'{title} ({reason})' for title, reason in session.blocked)
@@ -165,10 +162,7 @@ def _result(session, cursor):
         footer=(
             f'Sel: {session.selected_count}   Will free: {compact_size(session.selected_size)}',
         ),
-        buttons=_menu_buttons(
-            Button('clean', 'Clean', session.can_clean),
-            Button('scan', 'Scan'),
-        ),
+        buttons=_menu_buttons(Button('clean', 'Clean', session.can_clean)),
         cursor=min(cursor, len(found) - 1) if found else None,
     )
 

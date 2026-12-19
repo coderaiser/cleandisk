@@ -128,20 +128,19 @@ def _(t):
         t.end()
 
 
-@test('view: scanning marks done, current and pending paths')
+@test('view: scanning shows the done paths and the current one, not the pending')
 def _(t):
     with tempfile.TemporaryDirectory() as name:
         view = render(_scan(_session(Path(name)), 1), 0)
-        expected = ('SCANNING...', True, True, True, True, True, True, True)
+        expected = ('SCANNING...', True, True, True, True, 2, True)
         t.deep_equal(
             (
                 view.title,
                 view.body[0].startswith('[+] Bun cache'),
                 view.body[0].endswith(' 15B     2'),
-                view.body[1].startswith('[ ] Old Node'),
+                view.body[1].startswith('[|] Old Node'),
                 view.body[1].endswith('checking...'),
-                view.body[2].startswith('    Gone'),
-                view.body[2].endswith('pending'),
+                len(view.body),
                 _wide(view),
             ),
             expected,
@@ -211,11 +210,11 @@ def _(t):
         t.end()
 
 
-@test('view: result names what was not found and what is blocked, once')
+@test('view: result names what is blocked, once')
 def _(t):
     with tempfile.TemporaryDirectory() as name:
         text = '\n'.join(render(_result(Path(name)), 0).body)
-        t.ok(all(word in text for word in ('Not found: Gone', 'Blocked: Root')))
+        t.ok(all(word in text for word in ('Blocked: Root',)))
         t.end()
 
 
@@ -227,7 +226,6 @@ def _(t):
             ('Sel: 2   Will free: 35B',),
             [
                 ('clean', 'Clean', True),
-                ('scan', 'Scan', True),
                 ('exit', 'Exit', True),
             ],
         )
@@ -432,13 +430,13 @@ def _(t):
         session = _scan(_session(Path(name)), 1)
         session.stop()
         view = render(session, 0)
-        expected = ('Scan stopped by user', 'Completed: 1 of 4 paths', True, True)
+        expected = ('Scan stopped by user', 'Completed: 1 of 4 paths', True, 4)
         t.deep_equal(
             (
                 view.body[0].strip(),
                 view.body[1].strip(),
                 view.body[3].startswith('[+] Bun cache'),
-                view.body[4].endswith('pending'),
+                len(view.body),
             ),
             expected,
         )
@@ -458,4 +456,19 @@ def _(t):
         view = render(_scan(session), 0)
         result = len(view.body)
         t.equal(result, 1)
+        t.end()
+
+
+@test('view: the loader turns, ten frames a second')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        session = _scan(_session(Path(name)), 0)
+        frames = []
+
+        for now in (0, 0.1, 0.2, 0.3, 0.4):
+            session.clock.now = now
+            frames.append(render(session, 0).body[0][:3])
+        expected = ['[|]', '[/]', '[-]', '[\\]', '[|]']
+
+        t.deep_equal(frames, expected)
         t.end()

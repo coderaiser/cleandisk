@@ -6,7 +6,7 @@ A view reads the session. The session never knows how it is shown.
 import time
 
 from disc_cleaner.core.clean import remove_entry
-from disc_cleaner.core.scan import BLOCKED, MISSING, scan_target
+from disc_cleaner.core.scan import BLOCKED, scan_target
 
 START = 'start'
 SCANNING = 'scanning'
@@ -14,6 +14,7 @@ RESULT = 'result'
 CLEANING = 'cleaning'
 DONE = 'done'
 STOPPED = 'stopped'
+SPINNER = '|/-\\'
 
 CHECKED = 'checked'
 CHECKING = 'checking'
@@ -70,14 +71,6 @@ class Session:
     @property
     def found(self):
         return [item for item in self.scans if item.ok and item.entries]
-
-    @property
-    def not_found(self):
-        return [
-            item.target.title
-            for item in self.scans
-            if item.status == MISSING or (item.ok and not item.entries)
-        ]
 
     @property
     def blocked(self):
@@ -207,14 +200,31 @@ class Session:
 
         return self.phase in (SCANNING, CLEANING)
 
-    def _scan_one(self):
+    def probe(self):
+        """Scan the next path. Slow, and it changes nothing, so a thread may run it."""
         system = self.system
         target = self.config.targets[len(self.scans)]
-        self.scans.append(scan_target(target, system.env, system.home, system.variables))
+
+        return target, scan_target(target, system.env, system.home, system.variables)
+
+    def accept(self, target, result):
+        """Take the result of `probe`, unless the scan stopped or started over meanwhile."""
+        if self.phase != SCANNING or self.config.targets[len(self.scans)] is not target:
+            return
+
+        self.scans.append(result)
 
         if len(self.scans) == self.paths:
             self.selected = {item.target.id for item in self.found}
             self.phase = RESULT
+
+    def _scan_one(self):
+        self.accept(*self.probe())
+
+    @property
+    def spinner(self):
+        """One frame of the loader, ten frames a second."""
+        return SPINNER[int(self.clock() * 10) % len(SPINNER)]
 
     def _clean_one(self):
         entry = self.queue[self.position]

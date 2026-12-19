@@ -1,5 +1,7 @@
 import asyncio
 import tempfile
+import threading
+from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -13,7 +15,6 @@ from disc_cleaner.tui.app import DiskCleanerApp
 from disc_cleaner.tui.state import CLEANING, DONE, RESULT, SCANNING, START, STOPPED, Session
 
 SIZE = (40, 24)
-VERSION = '9.9.9'
 
 _wait.SLEEP_GRANULARITY = 0.002
 
@@ -44,7 +45,7 @@ def drive(scenario, *, dry=False, interval=60):
     """Run `scenario(app, pilot, root)` against a real Textual app in a 40x24 terminal."""
     with tempfile.TemporaryDirectory() as name:
         root = Path(name)
-        app = DiskCleanerApp(_session(root, dry=dry), interval=interval, version=VERSION)
+        app = DiskCleanerApp(_session(root, dry=dry), interval=interval)
 
         async def go():
             async with app.run_test(size=SIZE) as pilot:
@@ -63,6 +64,10 @@ async def until(app, pilot, check, tries=400):
         await pilot.pause(0.005)
 
     return False
+
+
+def _scanned_count(app, count):
+    return len(app.session.scans) >= count
 
 
 def text(app, selector):
@@ -117,7 +122,7 @@ def _(t):
         'DISK CLEANER',
         'Config: 4 paths loaded',
         ['scan', 'exit'],
-        ['help', 'about'],
+        [],
         (40, 38),
     )
     result = drive(scenario)
@@ -159,7 +164,7 @@ def _(t):
             shown(app),
         )
 
-    expected = ('SCAN RESULT', True, 'Sel: 2   Will free: 35B', ['clean', 'scan', 'exit'])
+    expected = ('SCAN RESULT', True, 'Sel: 2   Will free: 35B', ['clean', 'exit'])
     result = drive(scenario)
     t.deep_equal(result, expected)
     t.end()
@@ -471,78 +476,10 @@ def _(t):
     t.end()
 
 
-@test('app: Help opens a window that explains how it works and Escape closes it')
-def _(t):
-    async def scenario(app, pilot, root):
-        await pilot.click('#help')
-        await pilot.pause()
-        opened = (
-            len(app.screen_stack),
-            'HOW IT WORKS' in text(app, '#modal-text'),
-            text(app, '#modal-title'),
-        )
-        await pilot.press('escape')
-        await pilot.pause()
-
-        return opened, len(app.screen_stack)
-
-    result = drive(scenario)
-    expected = ((2, True, 'HELP'), 1)
-
-    t.deep_equal(result, expected)
-    t.end()
-
-
-@test('app: F1 opens Help')
-def _(t):
-    async def scenario(app, pilot, root):
-        await pilot.press('f1')
-        await pilot.pause()
-
-        return len(app.screen_stack)
-
-    result = drive(scenario)
-
-    t.equal(result, 2)
-    t.end()
-
-
-@test('app: About shows the version and the Close button closes it')
-def _(t):
-    async def scenario(app, pilot, root):
-        await pilot.click('#about')
-        await pilot.pause()
-        opened = (text(app, '#modal-title'), f'Version {VERSION}' in text(app, '#modal-text'))
-        await pilot.click('#close')
-        await pilot.pause()
-
-        return opened, len(app.screen_stack)
-
-    result = drive(scenario)
-    expected = (('ABOUT', True), 1)
-
-    t.deep_equal(result, expected)
-    t.end()
-
-
-@test('app: F2 opens About')
-def _(t):
-    async def scenario(app, pilot, root):
-        await pilot.press('f2')
-        await pilot.pause()
-
-        return text(app, '#modal-title')
-
-    result = drive(scenario)
-
-    t.equal(result, 'ABOUT')
-    t.end()
-
-
 @test('app: a modal window blocks the keys of the screen below')
 def _(t):
     async def scenario(app, pilot, root):
-        await pilot.press('f1')
+        await pilot.press('m')
         await pilot.pause()
         await pilot.press('s')
         await pilot.pause()
@@ -555,19 +492,19 @@ def _(t):
     t.end()
 
 
-@test('app: Menu lists Scan, Config, About, Exit')
+@test('app: Menu lists Scan, Config, Exit')
 def _(t):
     async def scenario(app, pilot, root):
         await pilot.press('m')
         await pilot.pause()
         options = [
-            str(app.screen.query_one('#menu').get_option_at_index(i).prompt) for i in range(4)
+            str(app.screen.query_one('#menu').get_option_at_index(i).prompt) for i in range(3)
         ]
 
         return options, text(app, '#modal-title')
 
     result = drive(scenario)
-    expected = (['Scan', 'Config', 'About', 'Exit'], 'MENU')
+    expected = (['Scan', 'Config', 'Exit'], 'MENU')
 
     t.deep_equal(result, expected)
     t.end()
@@ -626,26 +563,11 @@ def _(t):
     t.end()
 
 
-@test('app: Menu, About shows the version')
-def _(t):
-    async def scenario(app, pilot, root):
-        await pilot.press('m', 'down', 'down', 'enter')
-        await pilot.pause()
-        await pilot.pause()
-
-        return text(app, '#modal-title')
-
-    result = drive(scenario)
-
-    t.equal(result, 'ABOUT')
-    t.end()
-
-
 @test('app: Menu, Exit leaves the program')
 def _(t):
     async def scenario(app, pilot, root):
         exits = Exits(app)
-        await pilot.press('m', 'down', 'down', 'down', 'enter')
+        await pilot.press('m', 'down', 'down', 'enter')
         await pilot.pause()
         await pilot.pause()
 
@@ -675,7 +597,7 @@ def _(t):
 @test("app: Textual's own actions are left alone")
 def _(t):
     async def scenario(app, pilot, root):
-        await pilot.press('f1')
+        await pilot.press('m')
         await pilot.pause()
 
         return app.check_action('quit', ())
@@ -687,7 +609,7 @@ def _(t):
 @test('app: check_action refuses the screen actions while a window is open')
 def _(t):
     async def scenario(app, pilot, root):
-        await pilot.press('f1')
+        await pilot.press('m')
         await pilot.pause()
 
         return app.check_action('scan', ())
@@ -696,7 +618,7 @@ def _(t):
     t.end()
 
 
-@test('app: the result screen fits 40 columns: three buttons, no scrollbar')
+@test('app: the result screen fits 40 columns: two buttons, no scrollbar')
 def _(t):
     async def scenario(app, pilot, root):
         await scanned(app, pilot)
@@ -710,7 +632,7 @@ def _(t):
         )
 
     result = drive(scenario)
-    expected = (3, True, False)
+    expected = (2, True, False)
 
     t.deep_equal(result, expected)
     t.end()
@@ -728,19 +650,6 @@ def _(t):
     expected = (True, 38)
 
     t.deep_equal(result, expected)
-    t.end()
-
-
-@test('app: the Help window fits a 24 row terminal')
-def _(t):
-    async def scenario(app, pilot, root):
-        await pilot.press('f1')
-        await pilot.pause()
-        window = app.screen.query_one('.window')
-
-        return window.outer_size.height <= 24 and window.region.y >= 0
-
-    t.ok(drive(scenario))
     t.end()
 
 
@@ -772,7 +681,7 @@ def _(t):
 
     result = drive(scenario)
 
-    t.equal(result, 'about')
+    t.equal(result, 'exit')
     t.end()
 
 
@@ -788,7 +697,7 @@ def _(t):
         return order
 
     result = drive(scenario)
-    expected = ['exit', 'help', 'about', 'scan', 'exit']
+    expected = ['exit', 'scan', 'exit', 'scan', 'exit']
 
     t.deep_equal(result, expected)
     t.end()
@@ -807,7 +716,7 @@ def _(t):
         return order
 
     result = drive(scenario)
-    expected = ['clean', 'scan', 'exit', 'help']
+    expected = ['clean', 'exit', 'clean', 'exit']
 
     t.deep_equal(result, expected)
     t.end()
@@ -823,20 +732,6 @@ def _(t):
     result = drive(scenario, interval=60)
 
     t.equal(result, SCANNING)
-    t.end()
-
-
-@test('app: Enter on Help opens the Help window')
-def _(t):
-    async def scenario(app, pilot, root):
-        await pilot.press('shift+tab', 'shift+tab', 'enter')
-        await pilot.pause()
-
-        return text(app, '#modal-title')
-
-    result = drive(scenario)
-
-    t.equal(result, 'HELP')
     t.end()
 
 
@@ -953,23 +848,9 @@ def _(t):
         return (right, left, focus(app))
 
     result = drive(scenario)
-    expected = ('exit', 'scan', 'about')
+    expected = ('exit', 'scan', 'exit')
 
     t.deep_equal(result, expected)
-    t.end()
-
-
-@test('app: ? opens the Help window')
-def _(t):
-    async def scenario(app, pilot, root):
-        await pilot.press('question_mark')
-        await pilot.pause()
-
-        return text(app, '#modal-title')
-
-    result = drive(scenario)
-
-    t.equal(result, 'HELP')
     t.end()
 
 
@@ -991,7 +872,7 @@ def _(t):
 def _(t):
     async def scenario(app, pilot, root):
         await scanned(app, pilot)
-        await pilot.press('f1')
+        await pilot.press('m')
         await pilot.pause()
         await pilot.press('j', 'G', 'x')
 
@@ -1028,14 +909,15 @@ def _(t):
     async def scenario(app, pilot, root):
         await pilot.press('m')
         await pilot.pause()
-        await pilot.press('j', 'j', 'j', 'k', 'enter')
+        await pilot.press('j', 'j', 'k', 'enter')
+        await pilot.pause()
         await pilot.pause()
 
         return text(app, '#modal-title')
 
     result = drive(scenario)
 
-    t.equal(result, 'ABOUT')
+    t.equal(result, 'CONFIG')
     t.end()
 
 
@@ -1057,24 +939,10 @@ def _(t):
     t.end()
 
 
-@test('app: a tap on Help opens the Help window')
-def _(t):
-    async def scenario(app, pilot, root):
-        await pilot.click('#help')
-        await pilot.pause()
-
-        return text(app, '#modal-title')
-
-    result = drive(scenario)
-
-    t.equal(result, 'HELP')
-    t.end()
-
-
 @test('app: a tap on Close closes a window')
 def _(t):
     async def scenario(app, pilot, root):
-        await pilot.click('#about')
+        await pilot.press('m', 'down', 'enter')
         await pilot.pause()
         await pilot.click('#close')
         await pilot.pause()
@@ -1133,7 +1001,7 @@ def _(t):
         return (right, left, focus(app))
 
     result = drive(scenario)
-    expected = ('exit', 'scan', 'about')
+    expected = ('exit', 'scan', 'exit')
 
     t.deep_equal(result, expected)
     t.end()
@@ -1180,14 +1048,15 @@ def _(t):
     async def scenario(app, pilot, root):
         await pilot.press('m')
         await pilot.pause()
-        await pilot.press('down', 'down', 'down', 'up', 'enter')
+        await pilot.press('down', 'down', 'up', 'enter')
+        await pilot.pause()
         await pilot.pause()
 
         return text(app, '#modal-title')
 
     result = drive(scenario)
 
-    t.equal(result, 'ABOUT')
+    t.equal(result, 'CONFIG')
     t.end()
 
 
@@ -1204,24 +1073,10 @@ def _(t):
     t.end()
 
 
-@test('app: a press on Help, without a release, opens the Help window')
-def _(t):
-    async def scenario(app, pilot, root):
-        await pilot.mouse_down('#help')
-        await pilot.pause()
-
-        return text(app, '#modal-title')
-
-    result = drive(scenario)
-
-    t.equal(result, 'HELP')
-    t.end()
-
-
 @test('app: a press on Close, without a release, closes the window')
 def _(t):
     async def scenario(app, pilot, root):
-        await pilot.press('f2')
+        await pilot.press('m', 'down', 'enter')
         await pilot.pause()
         await pilot.mouse_down('#close')
         await pilot.pause()
@@ -1423,6 +1278,106 @@ def _(t):
 
     result = drive(scenario, interval=60)
     expected = (1, SCANNING)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: Escape closes the Config window')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('m', 'down', 'enter')
+        await pilot.pause()
+        await pilot.press('escape')
+        await pilot.pause()
+
+        return len(app.screen_stack)
+
+    result = drive(scenario)
+
+    t.equal(result, 1)
+    t.end()
+
+
+@test('app: a tick while a path is being scanned does not start a second scan')
+def _(t):
+    async def scenario(app, pilot, root):
+        calls = []
+        probe = app.session.probe
+
+        def counting():
+            calls.append(1)
+
+            return probe()
+
+        app.session.probe = counting
+        await pilot.press('s')
+        app.tick()
+        app.tick()
+
+        for _ in range(400):
+            if app.session.scans:
+                break
+
+            await pilot.pause(0.005)
+
+        return len(calls), len(app.session.scans)
+
+    result = drive(scenario)
+    expected = (1, 1)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: Stop works while a slow path is being scanned, and its late result is dropped')
+def _(t):
+    async def scenario(app, pilot, root):
+        gate = threading.Event()
+        probe = app.session.probe
+
+        def slow():
+            gate.wait(5)
+
+            return probe()
+
+        app.session.probe = slow
+        await pilot.press('s')
+        app.tick()
+        await pilot.press('escape')
+        stopped = phase(app)
+        gate.set()
+
+        for _ in range(400):
+            if not app._probing:
+                break
+
+            await pilot.pause(0.005)
+
+        return stopped, phase(app), len(app.session.scans)
+
+    result = drive(scenario)
+    expected = (STOPPED, STOPPED, 0)
+
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: the scan shows a loader, then one path after another')
+def _(t):
+    async def scenario(app, pilot, root):
+        await pilot.press('s')
+        first = body(app)[0].startswith('[') and body(app)[0].endswith('checking...')
+        shows = []
+
+        for done in range(1, 4):
+            await until(app, pilot, partial(_scanned_count, app, done))
+            shows.append(len([line for line in body(app) if line.strip()]))
+
+        return first, shows
+
+    result = drive(scenario)
+    expected = (True, [2, 3, 4])
 
     t.deep_equal(result, expected)
     t.end()

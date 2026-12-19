@@ -161,12 +161,11 @@ def _(t):
 def _(t):
     with tempfile.TemporaryDirectory() as name:
         session = _scanned(Path(name))
-        expected = (RESULT, ['Bun', 'Node'], ['Gone', 'Empty'], [('Root', 'protected path')])
+        expected = (RESULT, ['Bun', 'Node'], [('Root', 'protected path')])
         t.deep_equal(
             (
                 session.phase,
                 [item.target.title for item in session.found],
-                session.not_found,
                 session.blocked,
             ),
             expected,
@@ -468,4 +467,29 @@ def _(t):
 def _(t):
     with tempfile.TemporaryDirectory() as name:
         t.equal(_cleaning(Path(name)).total_size, 35)
+        t.end()
+
+
+@test('state: accept ignores a result that came after Stop')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        session = _session(Path(name))
+        session.start_scan()
+        target, result = session.probe()
+        session.stop()
+        session.accept(target, result)
+        expected = (STOPPED, 0)
+        t.deep_equal((session.phase, len(session.scans)), expected)
+        t.end()
+
+
+@test('state: accept ignores a result for a path that is not the next one')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        session = _session(Path(name))
+        session.start_scan()
+        target, result = session.probe()
+        session.step()
+        session.accept(target, result)
+        t.equal(len(session.scans), 1)
         t.end()

@@ -187,9 +187,9 @@ disc-cleaner ui --dry-run   # the same, but nothing is deleted
 The flow:
 
 1. **Start**: shows how many paths the config holds. Press `Scan`.
-2. **Scan**: checks each path, one at a time. `Stop` ends it, `Resume` goes on.
+2. **Scan**: checks each path, one at a time, with a loader on the path it is checking. Each path
+   appears as soon as it is checked. `Stop` ends it, `Resume` goes on.
 3. **Scan result**: the found items, each with a checkbox, a size and a file count.
-   A path that was not found is named in a short note, and is not a row.
 4. **Confirm**: says how many items and how many bytes. It cannot be undone.
 5. **Clean**: only the selected items. `[v]` done, `[*]` working, `[ ]` waiting.
 6. **Done**: the freed size and the free space before and after.
@@ -205,25 +205,23 @@ The flow:
 | `Enter` | press the focused button |
 | `Esc` | stop the running scan or clean |
 | `R` | resume |
-| `M` | menu (Scan, Config, About, Exit) |
-| `F1` or `?` | help |
-| `F2` | about |
+| `M` | menu (Scan, Config, Exit) |
 | `Q` `F10` | exit |
 
 A tap on a terminal is a mouse click: a tap on a button presses it, and a tap on a row selects or clears it.
 The press counts, so it works in Termius on a phone, where the release can be lost.
 The colors follow Midnight Commander: a blue panel, cyan bars, a gray window.
 The Scan button is focused at the start, so `Enter` begins a scan.
-The same keys work inside a window (Menu, Confirm, Help, About).
+The same keys work inside a window (Menu, Confirm, Config).
 
 The screens below are real: the tool was run in a 40 column terminal against a sandbox of sparse sample files.
-A window (Confirm, Menu, About) is drawn over the screen it opened from.
+A window (Confirm, Menu, Config) is drawn over the screen it opened from.
 
 Start:
 
 ```
 ╔══════════════════════════════════════╗
-║DISK CLEANER       [ Help ] [ About ] ║
+║DISK CLEANER                          ║
 ║──────────────────────────────────────║
 ║Config: 3 paths loaded                ║
 ║disk-clean.toml                       ║
@@ -242,11 +240,11 @@ Scan, running:
 
 ```
 ╔══════════════════════════════════════╗
-║SCANNING...        [ Help ] [ About ] ║
+║SCANNING...                           ║
 ║──────────────────────────────────────║
 ║[+] Bun cache               7.7G     4║
-║[ ] Old Node versions      checking...║
-║    nvm cache                  pending║
+║[/] Old Node versions      checking...║
+║                                      ║
 ║                                      ║
 ║                                      ║
 ║                                      ║
@@ -263,7 +261,7 @@ Scan result:
 
 ```
 ╔══════════════════════════════════════╗
-║SCAN RESULT        [ Help ] [ About ] ║
+║SCAN RESULT                           ║
 ║──────────────────────────────────────║
 ║[X] Bun cache               7.7G     4║
 ║[X] Old Node versions       639M     3║
@@ -276,7 +274,7 @@ Scan result:
 ║──────────────────────────────────────║
 ║Sel: 3   Will free: 9.2G              ║
 ║──────────────────────────────────────║
-║[ Clean ] [ Scan ] [ Exit ]           ║
+║[ Clean ] [ Exit ]                    ║
 ╚══════════════════════════════════════╝
 ```
 
@@ -284,7 +282,7 @@ Confirm:
 
 ```
 ╔══════════════════════════════════════╗
-║SCAN RESULT        [ Help ] [ About ] ║
+║SCAN RESULT                           ║
 ║──────────────────────────────────────║
 ║[X] Bun cache               7.7G     4║
 ║[X] Old Node versions       639M     3║
@@ -305,7 +303,7 @@ Clean, running:
 
 ```
 ╔══════════════════════════════════════╗
-║CLEANING...        [ Help ] [ About ] ║
+║CLEANING...                           ║
 ║──────────────────────────────────────║
 ║[*] Bun cache                  7.7G...║
 ║[ ] Old Node versions             639M║
@@ -327,7 +325,7 @@ Stopped:
 
 ```
 ╔══════════════════════════════════════╗
-║STOPPED            [ Help ] [ About ] ║
+║STOPPED                               ║
 ║──────────────────────────────────────║
 ║Cleanup stopped by user               ║
 ║Completed: 0 of 3 items               ║
@@ -346,7 +344,7 @@ Done:
 
 ```
 ╔══════════════════════════════════════╗
-║DONE               [ Help ] [ About ] ║
+║DONE                                  ║
 ║──────────────────────────────────────║
 ║[v] Bun cache                7.7G done║
 ║[v] Old Node versions        639M done║
@@ -364,58 +362,11 @@ Done:
 ╚══════════════════════════════════════╝
 ```
 
-Help (`F1`) explains how it works:
-
-```
-╔══════════════════════════════════════╗
-║HELP                                  ║
-║──────────────────────────────────────║
-║HOW IT WORKS                          ║
-║                                      ║
-║1. SCAN reads the config and checks   ║
-║   each path. It changes nothing.     ║
-║2. Arrows move. Space selects.        ║
-║3. CLEAN removes the selected items.  ║
-║   You cannot undo this.              ║
-║4. STOP ends the work.                ║
-║   RESUME goes on where it stopped.   ║
-║                                      ║
-║KEYS                                  ║
-║ S Scan  C Clean  M Menu  Q Exit      ║
-║ Esc Stop  F1 Help  F2 About          ║
-║ Tab, h l, arrows: buttons            ║
-║ j k, arrows: rows  g G: ends         ║
-║ Space or x selects  Enter presses    ║
-║──────────────────────────────────────║
-```
-
-About (`F2`) shows the version:
-
-```
-╔══════════════════════════════════════╗
-║DONE               [ Help ] [ About ] ║
-║──────────────────────────────────────║
-║[v] Bun cache                7.7G done║
-╔══════════════════════════════════════╗
-║ABOUT                                 ║
-║──────────────────────────────────────║
-║Disk Cleaner                          ║
-║Version 0.1.0                         ║
-║                                      ║
-║Frees disk space.                     ║
-║The paths come from the config.       ║
-║──────────────────────────────────────║
-║[ Close ]                             ║
-╚══════════════════════════════════════╝
-║[ Scan again ] [ Exit ]               ║
-╚══════════════════════════════════════╝
-```
-
 Menu (`M`):
 
 ```
 ╔══════════════════════════════════════╗
-║DONE               [ Help ] [ About ] ║
+║DONE                                  ║
 ║──────────────────────────────────────║
 ║[v] Bun cache                7.7G done║
 ║[v] Old Node versions        639M done║
@@ -425,7 +376,6 @@ Menu (`M`):
 ║──────────────────────────────────────║
 ║ Scan                                 ║
 ║ Config                               ║
-║ About                                ║
 ║ Exit                                 ║
 ╚══════════════════════════════════════╝
 ║──────────────────────────────────────║
