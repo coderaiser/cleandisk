@@ -9,8 +9,7 @@
 
 <img width="1050" height="1082" alt="image" src="https://github.com/user-attachments/assets/d72c1f88-1e3a-4896-a450-6dd07a633317" />
 
-
-Free disk space. A config file lists the paths that are safe to delete. The tool
+Free disk space. Renamed to [disk-cleaner](https://pypi.org/project/disk-cleaner/) A config file lists the paths that are safe to delete. The tool
 has two modes:
 
 1. **scan**: look at the listed paths and show what is there, change nothing
