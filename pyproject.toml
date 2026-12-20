@@ -3,7 +3,7 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "disc-cleaner"
+name = "cleandisk"
 version = "0.2.2"
 description = "Free disk space: clear the Bun cache, remove old Node versions, clear the nvm cache"
 readme = "README.md"
@@ -28,21 +28,20 @@ classifiers = [
 dependencies = ["textual>=8"]
 
 [project.urls]
-Homepage = "https://github.com/coderaiser/disc-cleaner"
-Repository = "https://github.com/coderaiser/disc-cleaner"
-Issues = "https://github.com/coderaiser/disc-cleaner/issues"
-Releases = "https://github.com/coderaiser/disc-cleaner/releases"
+Homepage = "https://github.com/coderaiser/cleandisk"
+Repository = "https://github.com/coderaiser/cleandisk"
+Issues = "https://github.com/coderaiser/cleandisk/issues"
+Releases = "https://github.com/coderaiser/cleandisk/releases"
 
 [project.scripts]
-disc-cleaner = "disc_cleaner.__main__:main"
-disc-clean = "disc_cleaner.__main__:main"
+cleandisk = "cleandisk.__main__:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["disc_cleaner"]
+packages = ["cleandisk"]
 exclude = ["**/*.spec.py"]
 
 [tool.hatch.build.targets.sdist]
-include = ["disc_cleaner", "README.md", "LICENSE"]
+include = ["cleandisk", "README.md", "LICENSE"]
 
 [tool.ruff]
 line-length = 100
@@ -65,10 +64,10 @@ ignore = ["B006"]
 
 [tool.ruff.lint.per-file-ignores]
 "*.spec.py" = ["ARG", "SLF", "PLR2004", "PLC0415"]
-"disc_cleaner/core/config.py" = ["TRY003"]
+"cleandisk/core/config.py" = ["TRY003"]
 
 [tool.coverage.run]
-source = ["disc_cleaner"]
+source = ["cleandisk"]
 branch = true
 omit = ["**/*spec.py"]
 
@@ -87,7 +86,7 @@ exclude_lines = [
 python-version = "3.11"
 
 [tool.ty.src]
-include = ["disc_cleaner"]
+include = ["cleandisk"]
 
 [dependency-groups]
 dev = [
@@ -104,12 +103,12 @@ TAPIFY_TIMEOUT = "30000"
 
 [tool.poe.tasks]
 "update"=  "uv sync --upgrade"
-"test:no-worker" = "tapify 'disc_cleaner/**/*.spec.py' --no-worker"
-"coverage:run" = "coverage run -m tapify 'disc_cleaner/**/*.spec.py'"
+"test:no-worker" = "tapify 'cleandisk/**/*.spec.py' --no-worker"
+"coverage:run" = "coverage run -m tapify 'cleandisk/**/*.spec.py'"
 "coverage:report" = "coverage report"
 "coverage:lcov" = "coverage lcov -o coverage.lcov"
 "types:project" = "ty check"
-"types:api" = "ty check --error all disc_cleaner/__init__.py"
+"types:api" = "ty check --error all cleandisk/__init__.py"
 "lint:splin" = "splin ."
 "lint:check" = "ruff check ."
 "lint:format" = "ruff format --check ."
@@ -121,7 +120,7 @@ TAPIFY_TIMEOUT = "30000"
 
 [tool.poe.tasks.test]
 help = "Run all specs once"
-cmd = "tapify 'disc_cleaner/**/*.spec.py'"
+cmd = "tapify 'cleandisk/**/*.spec.py'"
 
 [tool.poe.tasks.coverage]
 help = "Run specs with coverage, print the report, fail below the limit"

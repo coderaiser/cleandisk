@@ -37,7 +37,7 @@ jobs:
         uses: EndBug/add-and-commit@v10
         with:
           fetch: --force
-          message: "chore: disc-cleaner: actions: lint ☘️"
+          message: "chore: cleandisk: actions: lint ☘️"
           pull: --rebase --autostash
 
       - name: Test

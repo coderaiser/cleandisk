@@ -1,16 +1,16 @@
-# disc-cleaner [![PyPI version][PyPIIMGURL]][PyPIURL] [![Build Status][BuildStatusIMGURL]][BuildStatusURL] [![Coverage Status][CoverageIMGURL]][CoverageURL]
+# cleandisk [![PyPI version][PyPIIMGURL]][PyPIURL] [![Build Status][BuildStatusIMGURL]][BuildStatusURL] [![Coverage Status][CoverageIMGURL]][CoverageURL]
 
-[PyPIURL]: https://pypi.org/project/disc-cleaner "PyPI"
-[PyPIIMGURL]: https://img.shields.io/pypi/v/disc-cleaner.svg?style=flat
-[BuildStatusURL]: https://github.com/coderaiser/disc-cleaner/actions/workflows/ci.yml "Build Status"
-[BuildStatusIMGURL]: https://github.com/coderaiser/disc-cleaner/actions/workflows/ci.yml/badge.svg
-[CoverageURL]: https://coveralls.io/github/coderaiser/disc-cleaner?branch=master
-[CoverageIMGURL]: https://coveralls.io/repos/coderaiser/disc-cleaner/badge.svg?branch=master&service=github
+[PyPIURL]: https://pypi.org/project/cleandisk "PyPI"
+[PyPIIMGURL]: https://img.shields.io/pypi/v/cleandisk.svg?style=flat
+[BuildStatusURL]: https://github.com/coderaiser/cleandisk/actions/workflows/ci.yml "Build Status"
+[BuildStatusIMGURL]: https://github.com/coderaiser/cleandisk/actions/workflows/ci.yml/badge.svg
+[CoverageURL]: https://coveralls.io/github/coderaiser/cleandisk?branch=master
+[CoverageIMGURL]: https://coveralls.io/repos/coderaiser/cleandisk/badge.svg?branch=master&service=github
 
 <img width="324" height="357" alt="image" src="https://github.com/user-attachments/assets/1ced69f7-8b76-4935-91be-2f63969379f4" />
 
 
-Free disk space. Renamed to [disk-cleaner](https://pypi.org/project/disk-cleaner/) A config file lists the paths that are safe to delete. The tool
+Free disk space. Renamed to [cleandisk](https://pypi.org/project/cleandisk/) A config file lists the paths that are safe to delete. The tool
 has two modes:
 
 1. **scan**: look at the listed paths and show what is there, change nothing
@@ -22,16 +22,16 @@ except the one in use. A tool you do not have is skipped.
 
 ## Install
 
-Install it globally and run `disc-cleaner` from any directory:
+Install it globally and run `cleandisk` from any directory:
 
 ```sh
-uv tool install disc-cleaner
+uv tool install cleandisk
 ```
 
 Or:
 
 ```sh
-pipx install disc-cleaner
+pipx install cleandisk
 ```
 
 From a checkout of this repository:
@@ -42,27 +42,27 @@ uv tool install .
 
 [Textual](https://textual.textualize.io) is installed with the tool, it draws the full screen mode.
 
-`disc-clean` is a short alias of `disc-cleaner`. Python 3.11 or newer on Linux
+Python 3.11 or newer on Linux
 or macOS.
 
 ## Usage
 
 ```sh
-disc-cleaner                 # full screen mode on a terminal, plain `clean` in a pipe
-disc-cleaner ui              # full screen mode
-disc-cleaner scan            # what can go? delete nothing
-disc-cleaner scan -v         # the same with paths, what stays and the config
-disc-cleaner scan --json     # the same as data, for scripts
-disc-cleaner clean --dry-run # run the clean steps without deleting
-disc-cleaner clean --yes     # clean without asking
-disc-cleaner scan -f my.toml # use your own list
+cleandisk                 # full screen mode on a terminal, plain `clean` in a pipe
+cleandisk ui              # full screen mode
+cleandisk scan            # what can go? delete nothing
+cleandisk scan -v         # the same with paths, what stays and the config
+cleandisk scan --json     # the same as data, for scripts
+cleandisk clean --dry-run # run the clean steps without deleting
+cleandisk clean --yes     # clean without asking
+cleandisk scan -f my.toml # use your own list
 ```
 
 ### `--help`
 
 ```
-$ disc-cleaner --help
-usage: disc-cleaner [command] [options]
+$ cleandisk --help
+usage: cleandisk [command] [options]
 
 Free disk space. The paths to clean come from a config file.
 The current Node version is always kept.
@@ -73,8 +73,8 @@ commands:
   clean           remove it, in plain text (default in a pipe)
 
 options:
-  -f, --config FILE  use this config (default: ~/.config/disc-cleaner/
-                     disk-clean.toml, or the built-in list)
+  -f, --config FILE  use this config (default: ~/.config/cleandisk/
+                     cleandisk.toml, or the built-in list)
   -n, --dry-run      show what would be freed, delete nothing
   -y, --yes          do not ask for confirmation
   -v, --verbose      add paths, what stays, time and free space
@@ -92,7 +92,7 @@ machine the sizes and paths come from your own disk.
 One line per target and a total. Nothing else:
 
 ```
-$ disc-cleaner scan
+$ cleandisk scan
 Bun cache            7.7G
 Old Node versions  872.0M
 nvm cache          931.0M
@@ -109,7 +109,7 @@ total                9.5G  10 files
 because the end of a path is the part you look at:
 
 ```
-$ disc-cleaner scan -v
+$ cleandisk scan -v
 Bun cache            7.7G  ~/bun/cache
 Old Node versions  872.0M  ~/nvm/versions/node  keep v26.15.1
 nvm cache          931.0M  ~/nvm/.cache
@@ -121,14 +121,14 @@ config: built-in defaults
 so without `--all` its line is not there:
 
 ```
-$ disc-cleaner scan
+$ cleandisk scan
 Bun cache            7.7G
 Old Node versions  872.0M
 total                8.6G  8 files
 ```
 
 ```
-$ disc-cleaner scan --all
+$ cleandisk scan --all
 Bun cache            7.7G
 Old Node versions  872.0M
 nvm cache              0B
@@ -140,7 +140,7 @@ total                8.6G  8 files
 `size` is in bytes:
 
 ```
-$ disc-cleaner scan --json
+$ cleandisk scan --json
 {
   "config": "built-in defaults",
   "size": 10157555712,
@@ -191,7 +191,7 @@ file there is no progress output at all.
 `--dry-run` runs the same steps and deletes nothing:
 
 ```
-$ disc-cleaner clean --dry-run
+$ cleandisk clean --dry-run
 Bun cache            7.7G  would free
 Old Node versions  872.0M  would free
 nvm cache          931.0M  would free
@@ -202,7 +202,7 @@ Without `--yes` the tool lists what it found and asks one line. Any answer excep
 `y` or `yes` cancels:
 
 ```
-$ disc-cleaner clean
+$ cleandisk clean
 Bun cache            7.7G
 Old Node versions  872.0M
 nvm cache          931.0M
@@ -216,7 +216,7 @@ freed                9.5G
 `--yes` skips the question. `-v` adds the paths, the time, and the free space before and after:
 
 ```
-$ disc-cleaner clean --yes -v
+$ cleandisk clean --yes -v
 Bun cache            7.7G  freed  ~/bun/cache
 Old Node versions  872.0M  freed  ~/nvm/versions/node  keep v26.15.1
 nvm cache          931.0M  freed  ~/nvm/.cache
@@ -233,9 +233,9 @@ When there is nothing to free, `clean` prints `total  0B  0 files` and does not 
 ### Unknown option
 
 ```
-$ disc-cleaner --nope
+$ cleandisk --nope
 error: unknown option: --nope
-usage: disc-cleaner [command] [options]
+usage: cleandisk [command] [options]
 ...
 ```
 
@@ -246,8 +246,8 @@ A 40 column screen in the style of the 90s system utilities: boxes, a title bar,
 buttons at the bottom, no command line. It fits a phone terminal. Mouse and keyboard both work.
 
 ```sh
-disc-cleaner ui
-disc-cleaner ui --dry-run   # the same, but nothing is deleted
+cleandisk ui
+cleandisk ui --dry-run   # the same, but nothing is deleted
 ```
 
 The flow:
@@ -285,10 +285,10 @@ Start:
 
 ```
 ╔══════════════════════════════════════════════════════════════════════════════╗
-║DISK CLEANER                                                                  ║
+║CLEANDISK                                                                     ║
 ║──────────────────────────────────────────────────────────────────────────────║
 ║Config: 3 paths loaded                                                        ║
-║~/.config/disc-cleaner/disk-clean.toml                                        ║
+║~/.config/cleandisk/cleandisk.toml                                            ║
 ║                                                                              ║
 ║  Bun cache          Packages Bun downloaded. Bun downloads them again when n…║
 ║  Old Node versions  Node versions installed by nvm, except the one in use.   ║
@@ -373,14 +373,14 @@ Scan result:
 The paths come from a TOML file. The tool looks for it in this order:
 
 1. `--config FILE`
-2. `$XDG_CONFIG_HOME/disc-cleaner/disk-clean.toml`, or `~/.config/disc-cleaner/disk-clean.toml`
+2. `$XDG_CONFIG_HOME/cleandisk/cleandisk.toml`, or `~/.config/cleandisk/cleandisk.toml`
 3. the built-in list below
 
-A `disk-clean.toml` in the current directory is never used. A cleaner must not
+A `cleandisk.toml` in the current directory is never used. A cleaner must not
 run a list of deletions that came with a project.
 
 ```toml
-# disk-clean.toml: the paths disc-cleaner may delete.
+# cleandisk.toml: the paths cleandisk may delete.
 #
 # Every [[target]] is a directory. The tool removes what is INSIDE it and keeps
 # the directory. Put only caches and other reproducible data here.
@@ -397,7 +397,7 @@ run a list of deletions that came with a project.
 #
 # A typo in a key is an error. The tool never ignores a key it does not know.
 #
-# To use your own list, save it as ~/.config/disc-cleaner/disk-clean.toml
+# To use your own list, save it as ~/.config/cleandisk/cleandisk.toml
 # or pass --config FILE.
 
 [[target]]
@@ -567,7 +567,7 @@ The code is split in layers. A layer imports only the layers below it.
 A spec (`boundaries.spec.py`) reads the imports and fails the build when a layer breaks the rule.
 
 ```
-disc_cleaner/
+cleandisk/
   core/   logic: config, expand, scan, clean, sizes, variables. No output, no terminal.
   cli/    plain text view of core: args, console, report, commands.
   tui/    full screen view of core, in three layers:
