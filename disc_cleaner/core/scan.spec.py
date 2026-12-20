@@ -1,10 +1,38 @@
+import functools
+import stat
 import tempfile
 from pathlib import Path
+from unittest import mock
 
-from tapify import test
+from tapify import test as _tapify_test
 
 from disc_cleaner.core.config import Config, Target
 from disc_cleaner.core.scan import BLOCKED, MISSING, OK, scan, scan_target
+
+
+def _content_size(path, _links):
+    """The size of the content, the same on every file system. Directories weigh nothing."""
+    try:
+        info = Path(path).lstat()
+    except OSError:
+        return None
+
+    return 0 if stat.S_ISDIR(info.st_mode) else info.st_size
+
+
+def test(name):
+    """A test on content sizes: the disk blocks differ between file systems, the text does not."""
+    register = _tapify_test(name)
+
+    def decorate(function):
+        @functools.wraps(function)
+        def run(t):
+            with mock.patch('disc_cleaner.core.sizes._blocks', _content_size):
+                return function(t)
+
+        return register(run)
+
+    return decorate
 
 
 def _has(text, *needles):

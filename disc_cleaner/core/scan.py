@@ -100,12 +100,13 @@ def scan_target(target, env, home, variables, progress=_ignore):
 
 def _entries(children, progress):
     entries = []
+    links = {}
     size = 0
     count = 0
 
     for done, child in enumerate(children):
         report = _inside(progress, done / len(children), size, count)
-        entry = Entry(child, *measure(child, report))
+        entry = Entry(child, *measure(child, report, links))
         entries.append(entry)
         size += entry.size
         count += entry.count
