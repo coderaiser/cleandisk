@@ -32,8 +32,17 @@ from disc_cleaner.tui.state import (
 )
 
 NOTE_INDENT = 4
-LISTED = 6
-WIDE = 78
+INTRO = (
+    'Frees disk space: removes caches and',
+    'old versions of developer tools.',
+    '',
+    'They come back when you need them.',
+    '',
+)
+STEPS = (
+    'Press Scan to begin.',
+    'Nothing is deleted until you confirm.',
+)
 
 
 @dataclass(frozen=True)
@@ -98,46 +107,16 @@ def _clean_lines(session, inner):
     ]
 
 
-def _listed(session, inner):
-    """The paths that will be checked: one line each, six at most."""
-    targets = session.config.targets
-    width = max(len(target.title) for target in targets[:LISTED])
-    lines = []
-
-    for target in targets[:LISTED]:
-        line = '  ' + target.title
-
-        if inner >= WIDE and target.description:
-            line = f'  {target.title.ljust(width)}  {target.description}'
-
-        lines.append(line)
-
-    if len(targets) > LISTED:
-        lines.append(f'  +{len(targets) - LISTED} more')
-
-    return lines
-
-
-def _start(session, _cursor, inner):
-    source = session.source
-
-    if len(source) > inner:
-        source = '…' + source[-(inner - 1) :]
-
+def _start(session, _cursor, _inner):
     lines = [
-        f'Config: {session.paths} paths loaded',
-        source,
-        '',
-        *_listed(session, inner),
-        '',
-        'Press Scan to look for files.',
-        'Nothing is deleted until you confirm.',
+        *INTRO,
+        *STEPS,
+        *(['Dry run: nothing is deleted.'] if session.dry else []),
     ]
 
-    if session.dry:
-        lines += ['', 'Dry run: nothing is deleted.']
+    title = f'DISK CLEANER {session.version}'.rstrip()
 
-    return _view('DISK CLEANER', lines, buttons=_menu_buttons(Button('scan', 'Scan')))
+    return _view(title, lines, buttons=_menu_buttons(Button('scan', 'Scan')))
 
 
 def _checking_line(session, inner):

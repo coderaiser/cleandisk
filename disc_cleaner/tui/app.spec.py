@@ -145,11 +145,10 @@ def _(t):
         top = [button.id for button in app.query('#top Button')]
         frame = (app.query_one('#frame').outer_size.width, app.query_one('#body').size.width)
 
-        return (text(app, '#title'), body(app)[0].rstrip(), shown(app), top, frame)
+        return (text(app, '#title'), shown(app), top, frame)
 
     expected = (
         'DISK CLEANER',
-        'Config: 4 paths loaded',
         ['scan', 'exit'],
         [],
         (40, 38),
@@ -572,7 +571,7 @@ def _(t):
     t.end()
 
 
-@test('app: Menu, Config shows the config file and the number of paths')
+@test('app: Menu, Config shows the config file and the number of tools')
 def _(t):
     async def scenario(app, pilot, root):
         await pilot.press('m', 'down', 'enter')
@@ -582,7 +581,7 @@ def _(t):
         return (
             text(app, '#modal-title'),
             'my/disk-clean.toml' in text(app, '#modal-text'),
-            '4 paths' in text(app, '#modal-text'),
+            '4 tools' in text(app, '#modal-text'),
         )
 
     result = drive(scenario)
@@ -1822,25 +1821,6 @@ def _(t):
     result = drive(scenario)
 
     t.equal(result, 60)
-    t.end()
-
-
-@test('app: the start screen lists the paths and says that nothing is deleted yet')
-def _(t):
-    async def scenario(app, pilot, root):
-        return [line.rstrip() for line in body(app)[3:]]
-
-    expected = [
-        '  Bun cache',
-        '  Old Node',
-        '  Gone',
-        '  Root',
-        '',
-        'Press Scan to look for files.',
-        'Nothing is deleted until you confirm.',
-    ]
-    result = drive(scenario)
-    t.deep_equal(result, expected)
     t.end()
 
 

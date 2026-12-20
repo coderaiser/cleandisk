@@ -128,23 +128,14 @@ def _(t):
         view = render(_session(Path(name)), 0)
         expected = (
             'DISK CLEANER',
-            'Config: 4 paths loaded'.ljust(INNER),
             (),
             [('scan', 'Scan', True), ('exit', 'Exit', True)],
             True,
         )
         t.deep_equal(
-            (view.title, view.body[0], view.footer, _buttons(view), _wide(view)),
+            (view.title, view.footer, _buttons(view), _wide(view)),
             expected,
         )
-        t.end()
-
-
-@test('view: start shows the end of a long config path')
-def _(t):
-    with tempfile.TemporaryDirectory() as name:
-        view = render(_session(Path(name)), 0)
-        t.ok(any(line.rstrip().endswith('disk-clean.toml') and '…' in line for line in view.body))
         t.end()
 
 
@@ -613,86 +604,6 @@ def _(t):
         expected = [' 25%', ' 50%', ' 75%']
 
         t.deep_equal(marks, expected)
-        t.end()
-
-
-def _many(root, count, **kwargs):
-    targets = tuple(
-        Target(id=f't{i}', title=f'Cache {i}', paths=(f'$ROOT/{i}',), **kwargs)
-        for i in range(count)
-    )
-
-    return Session(
-        Config(targets=targets),
-        'disk-clean.toml',
-        System(env={'ROOT': str(root)}, home=root, variables={}, free=_nothing),
-        clock=Clock(),
-    )
-
-
-@test('view: start lists the paths it will check, then what happens next')
-def _(t):
-    with tempfile.TemporaryDirectory() as name:
-        body = [line.rstrip() for line in render(_session(Path(name)), 0).body]
-        expected = [
-            '  Bun cache',
-            '  Old Node',
-            '  Gone',
-            '  Root',
-            '',
-            'Press Scan to look for files.',
-            'Nothing is deleted until you confirm.',
-        ]
-        t.deep_equal(body[3:], expected)
-        t.end()
-
-
-@test('view: start lists six paths and counts the rest')
-def _(t):
-    with tempfile.TemporaryDirectory() as name:
-        body = [line.rstrip() for line in render(_many(Path(name), 9), 0).body]
-        listed = [line for line in body if line.startswith('  Cache')]
-        expected = (6, True)
-        t.deep_equal((len(listed), '  +3 more' in body), expected)
-        t.end()
-
-
-@test('view: start lists all paths when there are exactly six')
-def _(t):
-    with tempfile.TemporaryDirectory() as name:
-        body = [line.rstrip() for line in render(_many(Path(name), 6), 0).body]
-        expected = (6, False)
-        t.deep_equal(
-            (
-                len([line for line in body if line.startswith('  Cache')]),
-                any('more' in line for line in body),
-            ),
-            expected,
-        )
-        t.end()
-
-
-@test('view: a wide start screen adds the description of each path')
-def _(t):
-    with tempfile.TemporaryDirectory() as name:
-        wide = render(_many(Path(name), 1, description='Files that come back.'), 0, WIDE).body
-        narrow = render(_many(Path(name), 1, description='Files that come back.'), 0).body
-        expected = (True, False)
-        t.deep_equal(
-            (
-                any('Files that come back.' in line for line in wide),
-                any('Files' in line for line in narrow),
-            ),
-            expected,
-        )
-        t.end()
-
-
-@test('view: a wide start screen has no description line when a path has none')
-def _(t):
-    with tempfile.TemporaryDirectory() as name:
-        body = render(_many(Path(name), 1), 0, WIDE).body
-        t.ok(any(line.rstrip() == '  Cache 0' for line in body))
         t.end()
 
 

@@ -16,6 +16,7 @@ def ui_command(args, _ui, config, source, system):
     from disc_cleaner.tui.state import Session  # noqa: PLC0415
 
     session = Session(config, source, system, dry=args.dry_run)
+    session.version = f'v{__version__}'
     system.run_app(DiskCleanerApp(session))
 
     return exit_codes.OK

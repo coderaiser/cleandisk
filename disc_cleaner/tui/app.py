@@ -507,7 +507,7 @@ class DiskCleanerApp(App):
     def action_config(self):
         lines = [
             self.session.source,
-            f'{self.session.paths} paths loaded',
+            f'{self.session.paths} tools loaded',
             '',
             'Edit this file by hand.',
         ]

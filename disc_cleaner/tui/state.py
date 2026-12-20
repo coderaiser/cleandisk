@@ -40,6 +40,8 @@ class Live:
 
 
 class Session:
+    version = ''
+
     def __init__(self, config, source, system, *, dry=False, clock=time.monotonic):
         self.config = config
         self.source = source
