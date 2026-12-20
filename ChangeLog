@@ -1,3 +1,9 @@
+2026.12.20, v0.2.2
+
+feature:
+- 6d56d3b tui: start screen: say what the tool does, show the version, drop the path list
+- d503cd1 core: disk-clean: add npx, yarn, pnpm, node-gyp, puppeteer, electron, pre-commit, cargo, homebrew
+
 2026.12.20, v0.2.1
 
 feature:
