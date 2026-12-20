@@ -21,23 +21,22 @@ nvm except the one in use, and clears the nvm cache.
 Install it globally and run `disc-cleaner` from any directory:
 
 ```sh
-uv tool install "disc-cleaner[tui]"
+uv tool install disc-cleaner
 ```
 
 Or:
 
 ```sh
-pipx install "disc-cleaner[tui]"
+pipx install disc-cleaner
 ```
 
 From a checkout of this repository:
 
 ```sh
-uv tool install ".[tui]"
+uv tool install .
 ```
 
-The `[tui]` extra adds [Textual](https://textual.textualize.io) for the full screen mode.
-Without it, `scan` and `clean` still work and the tool has no dependencies.
+[Textual](https://textual.textualize.io) is installed with the tool, it draws the full screen mode.
 
 `disc-clean` is a short alias of `disc-cleaner`. Python 3.11 or newer on Linux
 or macOS.
@@ -785,7 +784,7 @@ disc_cleaner/
 `core` does not print, read the keyboard, or know that a screen exists.
 A view only calls `scan()` and `clean()` and draws what they return.
 The full screen view never imports the plain text view, and only `tui/app.py` imports Textual.
-Textual is an optional extra, imported when you open the full screen mode.
+Textual is a regular dependency, imported only when you open the full screen mode.
 
 ## Development
 

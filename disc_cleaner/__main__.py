@@ -8,20 +8,12 @@ from disc_cleaner.core.config import ConfigError, load_config
 from disc_cleaner.system import System
 
 SYSTEM = System()
-NEEDS_TEXTUAL = (
-    'error: the full screen mode needs Textual. Install it: pip install "disc-cleaner[tui]"'
-)
 
 
-def ui_command(args, ui, config, source, system):
-    """Open the full screen app. Textual is optional, so it is imported here."""
-    try:
-        from disc_cleaner.tui.app import DiskCleanerApp  # noqa: PLC0415 - optional dependency
-        from disc_cleaner.tui.state import Session  # noqa: PLC0415
-    except ImportError:
-        ui.write(ui.red(NEEDS_TEXTUAL))
-
-        return exit_codes.FAIL
+def ui_command(args, _ui, config, source, system):
+    """Open the full screen app. Textual loads slowly, so only this command imports it."""
+    from disc_cleaner.tui.app import DiskCleanerApp  # noqa: PLC0415
+    from disc_cleaner.tui.state import Session  # noqa: PLC0415
 
     session = Session(config, source, system, dry=args.dry_run)
     system.run_app(DiskCleanerApp(session))

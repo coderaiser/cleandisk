@@ -524,14 +524,3 @@ def _(t):
     expected = (0, True)
     t.deep_equal((len(apps), _has(result['out'], 'total')), expected)
     t.end()
-
-
-@test('main: ui without Textual says how to install it')
-def _(t):
-    with mock.patch.dict(sys.modules, {'disc_cleaner.tui.app': None}):
-        result, apps = _ui_run(['ui'], interactive=False)
-
-    expected = (exit_codes.FAIL, 0, True)
-    actual = (result['code'], len(apps), _has(result['out'], 'needs Textual', 'disc-cleaner[tui]'))
-    t.deep_equal(actual, expected)
-    t.end()
