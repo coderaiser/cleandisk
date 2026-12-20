@@ -65,11 +65,10 @@ ignore = ["B006"]
 
 [tool.ruff.lint.per-file-ignores]
 "*.spec.py" = ["ARG", "SLF", "PLR2004", "PLC0415"]
-"scripts/*.py" = ["TRY003"]
 "disc_cleaner/core/config.py" = ["TRY003"]
 
 [tool.coverage.run]
-source = ["disc_cleaner", "scripts"]
+source = ["disc_cleaner"]
 branch = true
 omit = ["**/*spec.py"]
 
@@ -88,7 +87,7 @@ exclude_lines = [
 python-version = "3.11"
 
 [tool.ty.src]
-include = ["disc_cleaner", "scripts"]
+include = ["disc_cleaner"]
 
 [dependency-groups]
 dev = [
@@ -105,8 +104,8 @@ TAPIFY_TIMEOUT = "30000"
 
 [tool.poe.tasks]
 "update"=  "uv sync --upgrade"
-"test:no-worker" = "python -m tapify 'disc_cleaner/**/*.spec.py' 'scripts/**/*.spec.py' --no-worker"
-"coverage:run" = "coverage run -m tapify 'disc_cleaner/**/*.spec.py' 'scripts/**/*.spec.py'"
+"test:no-worker" = "python -m tapify 'disc_cleaner/**/*.spec.py' --no-worker"
+"coverage:run" = "coverage run -m tapify 'disc_cleaner/**/*.spec.py'"
 "coverage:report" = "coverage report"
 "coverage:lcov" = "coverage lcov -o coverage.lcov"
 "types:project" = "ty check"
@@ -117,12 +116,12 @@ TAPIFY_TIMEOUT = "30000"
 "fix:lint:splin" = "python -m splin --fix ."
 "fix:lint:check" = "ruff check --fix ."
 "fix:lint:format" = "ruff format ."
-"release:check" = ["lint", "coverage", "types"]
-"release:run" = "python scripts/release.py"
+"wisdom" = ["lint", "coverage", "types"]
+"wisdom:build" = "uv lock && uv build"
 
 [tool.poe.tasks.test]
 help = "Run all specs once"
-cmd = "python -m tapify 'disc_cleaner/**/*.spec.py' 'scripts/**/*.spec.py'"
+cmd = "python -m tapify 'disc_cleaner/**/*.spec.py'"
 
 [tool.poe.tasks.coverage]
 help = "Run specs with coverage, print the report, fail below the limit"
@@ -143,12 +142,12 @@ ignore_fail = "return_non_zero"
 
 [tool.poe.tasks.patch]
 help = "Release a patch version"
-sequence = ["release:check", { ref = "release:run patch" }]
+cmd = "wisdom patch"
 
 [tool.poe.tasks.minor]
 help = "Release a minor version"
-sequence = ["release:check", { ref = "release:run minor" }]
+cmd = "wisdom minor"
 
 [tool.poe.tasks.major]
 help = "Release a major version"
-sequence = ["release:check", { ref = "release:run major" }]
+cmd = "wisdom major"

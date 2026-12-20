@@ -17,12 +17,13 @@ PURE_TUI = ('state', 'view', 'format', 'texts')
 TERMINAL = ('curses', 'termios', 'tty', 'readline', 'pty', 'select')
 
 ALLOWED = {
-    '': set(),
+    '': {'_version'},
     '__main__': {'', 'cli', 'core', 'exit_codes', 'system', 'tui'},
     'cli': {'core', 'exit_codes'},
     'core': set(),
     'exit_codes': set(),
     'system': {'core'},
+    '_version': set(),
     'tui': {'core'},
 }
 

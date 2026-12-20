@@ -539,11 +539,11 @@ The code is written test first: every module has a `*.spec.py` next to it, run b
 [tapify](https://github.com/coderaiser/tapify). The specs never touch your real
 caches, they work in temporary directories.
 
-A release task runs the checks, then bumps the version,
-updates `CHANGELOG.md`, builds, commits, tags `vMAJOR.MINOR.PATCH`, and pushes.
-The tag starts the `Release` workflow. The workflow publishes to PyPI
-([Trusted Publishing](https://docs.pypi.org/trusted-publishers/)) and creates
-the GitHub Release from the changelog entry.
+A release task is run by [wisdom](https://github.com/coderaiser/wisdom): it runs the checks
+(the `wisdom` task), bumps the version in `pyproject.toml`, updates `ChangeLog`,
+runs `uv lock && uv build` (the `wisdom:build` task), commits, tags `vMAJOR.MINOR.PATCH`,
+pushes and creates the GitHub Release. The tag starts the `Release` workflow, which publishes
+to PyPI ([Trusted Publishing](https://docs.pypi.org/trusted-publishers/)).
 
 Commit messages use `<type>: <scope>: <message>`. Types: `feature`, `fix`,
 `performance`, `refactor`, `documentation`, `test`, `chore`.
