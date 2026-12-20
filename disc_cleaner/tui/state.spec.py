@@ -563,3 +563,43 @@ def _(t):
             expected,
         )
         t.end()
+
+
+@test('state: progress moves inside the path that is being checked')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        session = _session(Path(name))
+        session.start_scan()
+        session.step()
+        session.live(0.5, 100, 7)
+        expected = (0.3, 115, 9)
+        t.deep_equal((session.progress, session.seen_size, session.seen_count), expected)
+        t.end()
+
+
+@test('state: probe reports what it sees, accept does not count it twice')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        session = _session(Path(name))
+        session.start_scan()
+        found = session.probe()
+        before = (session.progress, session.seen_size, session.seen_count)
+        session.accept(*found)
+        after = (session.progress, session.seen_size, session.seen_count)
+        expected = ((0.2, 15, 2), (0.2, 15, 2))
+        t.deep_equal((before, after), expected)
+        t.end()
+
+
+@test('state: a late probe cannot report to a newer scan')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        session = _session(Path(name))
+        session.start_scan()
+        session.probe()
+        late = session.live
+        session.start_scan()
+        late(0.9, 100, 7)
+        expected = (0.0, 0)
+        t.deep_equal((session.progress, session.seen_size), expected)
+        t.end()

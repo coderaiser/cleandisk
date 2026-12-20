@@ -140,18 +140,30 @@ def _start(session, _cursor, inner):
     return _view('DISK CLEANER', lines, buttons=_menu_buttons(Button('scan', 'Scan')))
 
 
-def _checking_line(session):
+def _checking_line(session, inner):
+    """One line always: a long title is cut, so the lines below it do not move."""
     done = min(len(session.scans) + 1, session.paths)
     title = session.config.targets[done - 1].title
 
-    return f'Checking {done} of {session.paths}: {title}'
+    return fit(f'{session.spinner} Checking {done} of {session.paths}: {title}', inner).rstrip()
+
+
+def _seen_line(session):
+    size = compact_size(session.seen_size)
+    count = compact_count(session.seen_count)
+
+    return f'Found: {size}, {count} files   {elapsed_text(session.elapsed)}'
 
 
 def _scanning(session, _cursor, inner):
     return _view(
         'SCANNING...',
         _scan_lines(session, inner),
-        footer=(progress_line(session.progress, inner), _checking_line(session)),
+        footer=(
+            progress_line(session.progress, inner),
+            _checking_line(session, inner),
+            _seen_line(session),
+        ),
         buttons=(Button('stop', 'Stop'),),
     )
 

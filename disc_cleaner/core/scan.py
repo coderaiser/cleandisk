@@ -41,6 +41,10 @@ class TargetScan:
         return sum(entry.count for entry in self.entries)
 
 
+def _ignore(*_args):
+    """Nobody listens to the progress."""
+
+
 @dataclass(frozen=True)
 class ScanResult:
     targets: tuple
@@ -65,7 +69,12 @@ def scan(config, env, home, variables):
     )
 
 
-def scan_target(target, env, home, variables):
+def scan_target(target, env, home, variables, progress=_ignore):
+    """Look at one target.
+
+    `progress(share, size, count)` runs while its entries are measured: the share
+    of entries done, from 0 to 1, and the bytes and files seen so far.
+    """
     candidates = [path for raw in target.paths if (path := expand_path(raw, env, home))]
 
     if not candidates:
@@ -84,15 +93,34 @@ def scan_target(target, env, home, variables):
     if reason:
         return TargetScan(target, path, BLOCKED, reason)
 
-    entries = tuple(_entry(child) for child in sorted(path.iterdir()) if child.name not in kept)
+    children = [child for child in sorted(path.iterdir()) if child.name not in kept]
 
-    return TargetScan(target, path, OK, entries=entries, kept=kept)
+    return TargetScan(target, path, OK, entries=_entries(children, progress), kept=kept)
 
 
-def _entry(path):
-    size, count = measure(path)
+def _entries(children, progress):
+    entries = []
+    size = 0
+    count = 0
 
-    return Entry(path, size, count)
+    for done, child in enumerate(children):
+        report = _inside(progress, done / len(children), size, count)
+        entry = Entry(child, *measure(child, report))
+        entries.append(entry)
+        size += entry.size
+        count += entry.count
+        progress((done + 1) / len(children), size, count)
+
+    return tuple(entries)
+
+
+def _inside(progress, share, size, count):
+    """Report what is seen inside an entry on top of the sums of the entries before it."""
+
+    def report(more_size, more_count):
+        progress(share, size + more_size, count + more_count)
+
+    return report
 
 
 def _is_protected(path, home):

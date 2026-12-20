@@ -22,6 +22,22 @@ QUEUED = 'queued'
 ACTIVE = 'active'
 FAILED = 'failed'
 
+SPINNER = '|/-\\'
+SPINS = 8
+
+
+class Live:
+    """What a running probe has seen so far. The probe's thread writes, the screen reads.
+
+    The three values are replaced together, so the screen never reads half an update.
+    """
+
+    def __init__(self):
+        self.seen = (0.0, 0, 0)
+
+    def __call__(self, share, size, count):
+        self.seen = (share, size, count)
+
 
 class Session:
     def __init__(self, config, source, system, *, dry=False, clock=time.monotonic):
@@ -36,6 +52,7 @@ class Session:
 
     def _reset(self):
         self.scans = []
+        self.live = Live()
         self.selected = set()
         self.queue = []
         self.ranges = []
@@ -135,7 +152,9 @@ class Session:
     @property
     def progress(self):
         if self.kind == SCANNING:
-            return len(self.scans) / self.paths
+            share, _size, _count = self.live.seen
+
+            return (len(self.scans) + share) / self.paths
 
         if self.kind != CLEANING:
             return 0.0
@@ -144,6 +163,21 @@ class Session:
             return self.done_bytes / self.total_size
 
         return self.position / len(self.queue)
+
+    @property
+    def seen_size(self):
+        """Bytes found so far, the path that is being checked included."""
+        return sum(item.size for item in self.scans) + self.live.seen[1]
+
+    @property
+    def seen_count(self):
+        """Files found so far, the path that is being checked included."""
+        return sum(item.count for item in self.scans) + self.live.seen[2]
+
+    @property
+    def spinner(self):
+        """One frame of the spinner. It follows the clock, so it turns on a slow path too."""
+        return SPINNER[int(self.clock() * SPINS) % len(SPINNER)]
 
     @property
     def completed(self):
@@ -200,11 +234,16 @@ class Session:
         return self.phase in (SCANNING, CLEANING)
 
     def probe(self):
-        """Scan the next path. Slow, and it changes nothing, so a thread may run it."""
+        """Scan the next path. Slow, so a thread may run it. It only reports to `live`.
+
+        Each probe has its own `Live`: a late probe cannot report to a newer scan.
+        """
         system = self.system
         target = self.config.targets[len(self.scans)]
+        live = Live()
+        self.live = live
 
-        return target, scan_target(target, system.env, system.home, system.variables)
+        return target, scan_target(target, system.env, system.home, system.variables, live)
 
     def accept(self, target, result):
         """Take the result of `probe`, unless the scan stopped or started over meanwhile."""
@@ -212,6 +251,7 @@ class Session:
             return
 
         self.scans.append(result)
+        self.live = Live()
 
         if len(self.scans) == self.paths:
             self.selected = {item.target.id for item in self.found}

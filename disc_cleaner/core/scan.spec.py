@@ -261,3 +261,19 @@ def _(t):
         expected = ([2, 1], 3)
         t.deep_equal(([entry.count for entry in result.entries], result.count), expected)
         t.end()
+
+
+@test('scan: progress grows inside an entry and after each entry, kept names are left out')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        root = Path(name)
+        _tree(root, {'dir/a': 1, 'dir/b/one': 2, 'dir/b/in/two': 3, 'dir/keep': 9})
+        calls = []
+
+        def progress(*args):
+            calls.append(args)
+
+        scan_target(_target(keep=('keep',)), {'ROOT': name}, root / 'home', {}, progress)
+        expected = [(0.5, 1, 1), (0.5, 3, 2), (0.5, 6, 3), (1.0, 6, 3)]
+        t.deep_equal(calls, expected)
+        t.end()

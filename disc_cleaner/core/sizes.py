@@ -20,10 +20,15 @@ def human(size):
     return f'{value:.1f}T'
 
 
-def measure(path):
+def _ignore(*_args):
+    """Nobody listens to the progress."""
+
+
+def measure(path, progress=_ignore):
     """Return (bytes, files) of a file, a symlink or a directory tree.
 
     A symlink counts as one file and is not followed.
+    `progress(size, count)` runs after each directory of the tree, with the sums so far.
     """
     path = Path(path)
 
@@ -38,6 +43,8 @@ def measure(path):
             with contextlib.suppress(OSError):
                 size += (Path(root) / name).lstat().st_size
                 count += 1
+
+        progress(size, count)
 
     return size, count
 

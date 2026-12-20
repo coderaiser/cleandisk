@@ -153,7 +153,11 @@ def _(t):
     with tempfile.TemporaryDirectory() as name:
         view = render(_scan(_session(Path(name)), 2), 0)
         expected = (
-            ('█' * 12 + '░' * 12 + '  50%', 'Checking 3 of 4: Gone'),
+            (
+                '█' * 12 + '░' * 12 + '  50%',
+                '| Checking 3 of 4: Gone',
+                'Found: 35B, 3 files   0:00',
+            ),
             [('stop', 'Stop', True)],
         )
         t.deep_equal((view.footer, _buttons(view)), expected)
@@ -477,6 +481,45 @@ def _(t):
         t.end()
 
 
+@test('view: the spinner in the footer turns with the clock, and the time runs')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        session = _scan(_session(Path(name)), 0)
+        frames = []
+
+        for now in (0, 0.125, 0.25, 0.375, 65):
+            session.clock.now = now
+            _bar, checking, seen = render(session, 0).footer
+            frames.append((checking[0], seen.split()[-1]))
+
+        expected = [('|', '0:00'), ('/', '0:00'), ('-', '0:00'), ('\\', '0:00'), ('|', '1:05')]
+        t.deep_equal(frames, expected)
+        t.end()
+
+
+@test('view: the scan footer shows what is found inside the current path')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        session = _scan(_session(Path(name)), 1)
+        session.live(0.5, 2 * 1024**3, 12_298)
+        view = render(session, 0)
+        expected = ('█' * 9 + '░' * 15 + '  38%', 'Found: 2.0G, 12.3k files   0:00')
+        t.deep_equal((view.footer[0], view.footer[2]), expected)
+        t.end()
+
+
+@test('view: a long title is cut, so the scan footer stays three lines')
+def _(t):
+    with tempfile.TemporaryDirectory() as name:
+        config = Config(targets=(Target(id='a', title='Long ' * 20, paths=('$ROOT/a',)),))
+        session = Session(config, 'x', System(env={'ROOT': name}), clock=Clock())
+        view = render(_scan(session, 0), 0)
+        result = (len(view.footer), len(view.footer[1]), view.footer[1][-1])
+        expected = (3, INNER, '…')
+        t.deep_equal(result, expected)
+        t.end()
+
+
 WIDE = 98
 
 
@@ -524,7 +567,7 @@ def _(t):
 def _(t):
     with tempfile.TemporaryDirectory() as name:
         view = render(_scan(_session(Path(name)), 0), 0)
-        expected = ('░' * 24 + '   0%', 'Checking 1 of 4: Bun cache')
+        expected = ('░' * 24 + '   0%', '| Checking 1 of 4: Bun cache', 'Found: 0B, 0 files   0:00')
         t.deep_equal(view.footer, expected)
         t.end()
 

@@ -1636,13 +1636,20 @@ def _(t):
     t.end()
 
 
+def _bar_and_path(app):
+    """The footer without the spinner frame and the time: they follow the real clock."""
+    bar, checking, _seen = text(app, '#footer').split('\n')
+
+    return [bar, checking[2:]]
+
+
 @test('app: a scan shows the bar at once and moves it by a share of the paths')
 def _(t):
     async def scenario(app, pilot, root):
         await pilot.press('s')
-        first = text(app, '#footer').split('\n')
+        first = _bar_and_path(app)
         await until(app, pilot, lambda: len(app.session.scans) >= 1)
-        second = text(app, '#footer').split('\n')
+        second = _bar_and_path(app)
 
         return first, second
 
@@ -1651,6 +1658,41 @@ def _(t):
         ['░' * 24 + '   0%', 'Checking 1 of 4: Bun cache'],
         ['█' * 6 + '░' * 18 + '  25%', 'Checking 2 of 4: Old Node'],
     )
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: the spinner turns and the bar moves while one slow path is being scanned')
+def _(t):
+    async def scenario(app, pilot, root):
+        gate = threading.Event()
+        probe = app.session.probe
+
+        def slow():
+            app.session.live(0.5, 1024, 7)
+            gate.wait(5)
+
+            return probe()
+
+        app.session.probe = slow
+        await pilot.press('s')
+        frames = set()
+
+        def turned():
+            frames.add(text(app, '#footer').split('\n')[1][0])
+
+            return len(frames) == 4
+
+        turns = await until(app, pilot, turned)
+        bar, _checking, seen = text(app, '#footer').split('\n')
+        result = (turns, len(app.session.scans), bar, seen.startswith('Found: 1.0K, 7 files'))
+        gate.set()
+
+        return result
+
+    result = drive(scenario)
+    expected = (True, 0, '█' * 3 + '░' * 21 + '  12%', True)
+
     t.deep_equal(result, expected)
     t.end()
 
