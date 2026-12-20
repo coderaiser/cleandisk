@@ -7,7 +7,8 @@
 [CoverageURL]: https://coveralls.io/github/coderaiser/disc-cleaner?branch=master
 [CoverageIMGURL]: https://coveralls.io/repos/coderaiser/disc-cleaner/badge.svg?branch=master&service=github
 
-<img width="1050" height="1082" alt="image" src="https://github.com/user-attachments/assets/d72c1f88-1e3a-4896-a450-6dd07a633317" />
+<img width="324" height="357" alt="image" src="https://github.com/user-attachments/assets/1ced69f7-8b76-4935-91be-2f63969379f4" />
+
 
 Free disk space. Renamed to [disk-cleaner](https://pypi.org/project/disk-cleaner/) A config file lists the paths that are safe to delete. The tool
 has two modes:
