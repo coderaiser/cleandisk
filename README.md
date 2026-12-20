@@ -9,9 +9,7 @@
 
 <img width="324" height="357" alt="image" src="https://github.com/user-attachments/assets/1ced69f7-8b76-4935-91be-2f63969379f4" />
 
-
-Free disk space. Renamed to [cleandisk](https://pypi.org/project/cleandisk/) A config file lists the paths that are safe to delete. The tool
-has two modes:
+Free disk space. has two modes:
 
 1. **scan**: look at the listed paths and show what is there, change nothing
 2. **clean**: remove what the scan found
