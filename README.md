@@ -7,9 +7,11 @@
 [CoverageURL]: https://coveralls.io/github/coderaiser/cleandisk?branch=master
 [CoverageIMGURL]: https://coveralls.io/repos/coderaiser/cleandisk/badge.svg?branch=master&service=github
 
+Free disk space.
+
 <img width="324" height="357" alt="image" src="https://github.com/user-attachments/assets/1ced69f7-8b76-4935-91be-2f63969379f4" />
 
-Free disk space. has two modes:
+`cleandisk` has two modes:
 
 1. **scan**: look at the listed paths and show what is there, change nothing
 2. **clean**: remove what the scan found
