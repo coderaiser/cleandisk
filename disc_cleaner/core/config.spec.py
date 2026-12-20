@@ -189,7 +189,16 @@ def _(t):
 @test('config: default_config_text: the built-in config is valid')
 def _(t):
     ids = [target.id for target in parse_config(default_config_text()).targets]
-    expected = ['bun-cache', 'node-versions', 'nvm-cache']
+    expected = [
+        'bun-cache',
+        'node-versions',
+        'nvm-cache',
+        'npm-cache',
+        'pip-cache',
+        'uv-cache',
+        'go-build',
+        'playwright',
+    ]
     t.deep_equal(ids, expected)
     t.end()
 

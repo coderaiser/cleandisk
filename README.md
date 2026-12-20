@@ -695,6 +695,41 @@ title = "nvm cache"
 icon = "📦"
 description = "Archives and sources nvm downloaded."
 path = ["$NVM_DIR/.cache", "~/.nvm/.cache"]
+
+[[target]]
+id = "npm-cache"
+title = "npm cache"
+icon = "📦"
+description = "Packages npm downloaded. npm downloads them again when needed."
+path = ["$npm_config_cache/_cacache", "~/.npm/_cacache"]
+
+[[target]]
+id = "pip-cache"
+title = "pip cache"
+icon = "🐍"
+description = "Wheels and sources pip downloaded."
+path = ["$PIP_CACHE_DIR", "~/.cache/pip"]
+
+[[target]]
+id = "uv-cache"
+title = "uv cache"
+icon = "⚡"
+description = "Packages uv downloaded. uv downloads them again when needed."
+path = ["$UV_CACHE_DIR", "~/.cache/uv"]
+
+[[target]]
+id = "go-build"
+title = "Go build cache"
+icon = "🐹"
+description = "Compiled Go packages. Go rebuilds them when needed."
+path = ["$GOCACHE", "~/.cache/go-build"]
+
+[[target]]
+id = "playwright"
+title = "Playwright browsers"
+icon = "🎭"
+description = "Browsers Playwright downloaded. Playwright downloads them again when needed."
+path = ["$PLAYWRIGHT_BROWSERS_PATH", "~/.cache/ms-playwright"]
 ```
 
 Rules the tool enforces:
