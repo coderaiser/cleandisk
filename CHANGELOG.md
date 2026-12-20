@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 - 2026-12-20
+
+### Features
+
+- tui: textual is a regular dependency, no [tui] extra
+- sizes: count the blocks on the disk, a hard link frees with its last link
+- add paths
+- scan: progress: improve
+
+### Maintenance
+
+- disc-cleaner: actions: lint ☘️
+
 ## 0.1.3 - 2026-12-19
 
 ### Features
