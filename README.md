@@ -524,6 +524,13 @@ title = "Homebrew cache"
 icon = "🍺"
 description = "Archives Homebrew downloaded. Homebrew downloads them again when needed."
 path = ["$HOMEBREW_CACHE", "~/.cache/Homebrew", "~/Library/Caches/Homebrew"]
+
+[[target]]
+id = "node-llama-cpp"
+title = "node-llama-cpp models"
+icon = "🦙"
+description = "Models node-llama-cpp downloaded. Download them again when needed."
+path = "~/.node-llama-cpp/models"
 ```
 
 Rules the tool enforces:

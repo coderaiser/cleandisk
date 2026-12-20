@@ -207,6 +207,7 @@ def _(t):
         'pre-commit',
         'cargo-registry',
         'homebrew-cache',
+        'node-llama-cpp',
     ]
     t.deep_equal(ids, expected)
     t.end()
