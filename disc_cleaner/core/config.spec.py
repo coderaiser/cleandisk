@@ -198,6 +198,15 @@ def _(t):
         'uv-cache',
         'go-build',
         'playwright',
+        'npx-cache',
+        'yarn-cache',
+        'pnpm-cache',
+        'node-gyp',
+        'puppeteer',
+        'electron',
+        'pre-commit',
+        'cargo-registry',
+        'homebrew-cache',
     ]
     t.deep_equal(ids, expected)
     t.end()

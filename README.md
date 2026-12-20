@@ -16,8 +16,9 @@ has two modes:
 1. **scan**: look at the listed paths and show what is there, change nothing
 2. **clean**: remove what the scan found
 
-The default list clears the Bun cache, removes every Node version installed by
-nvm except the one in use, and clears the nvm cache.
+The default list clears the caches of common developer tools (Bun, npm, pip, uv, Go,
+Cargo and [others](#config)) and removes every Node version installed by nvm
+except the one in use. A tool you do not have is skipped.
 
 ## Install
 
@@ -460,6 +461,69 @@ title = "Playwright browsers"
 icon = "🎭"
 description = "Browsers Playwright downloaded. Playwright downloads them again when needed."
 path = ["$PLAYWRIGHT_BROWSERS_PATH", "~/.cache/ms-playwright"]
+
+[[target]]
+id = "npx-cache"
+title = "npx cache"
+icon = "📦"
+description = "Packages npx downloaded to run. npx downloads them again when needed."
+path = ["$npm_config_cache/_npx", "~/.npm/_npx"]
+
+[[target]]
+id = "yarn-cache"
+title = "Yarn cache"
+icon = "🧶"
+description = "Packages Yarn 1 downloaded. Yarn downloads them again when needed."
+path = ["~/.cache/yarn", "~/Library/Caches/Yarn"]
+
+[[target]]
+id = "pnpm-cache"
+title = "pnpm cache"
+icon = "📦"
+description = "Package metadata and pnpm dlx packages. The pnpm store is not touched."
+path = ["~/.cache/pnpm", "~/Library/Caches/pnpm"]
+
+[[target]]
+id = "node-gyp"
+title = "node-gyp headers"
+icon = "🟢"
+description = "Node headers for native addons. node-gyp downloads them again when needed."
+path = ["~/.cache/node-gyp", "~/Library/Caches/node-gyp"]
+
+[[target]]
+id = "puppeteer"
+title = "Puppeteer browsers"
+icon = "🎭"
+description = 'Browsers Puppeteer downloaded. Get them back with "npx puppeteer browsers install".'
+path = ["$PUPPETEER_CACHE_DIR", "~/.cache/puppeteer"]
+
+[[target]]
+id = "electron"
+title = "Electron cache"
+icon = "🔬"
+description = "Electron archives. They are downloaded again when needed."
+path = ["~/.cache/electron", "~/Library/Caches/electron"]
+
+[[target]]
+id = "pre-commit"
+title = "pre-commit cache"
+icon = "🪝"
+description = "Hook environments. pre-commit builds them again when needed."
+path = ["$PRE_COMMIT_HOME", "~/.cache/pre-commit"]
+
+[[target]]
+id = "cargo-registry"
+title = "Cargo registry"
+icon = "🦀"
+description = "Crates Cargo downloaded. Cargo downloads them again when needed."
+path = ["$CARGO_HOME/registry", "~/.cargo/registry"]
+
+[[target]]
+id = "homebrew-cache"
+title = "Homebrew cache"
+icon = "🍺"
+description = "Archives Homebrew downloaded. Homebrew downloads them again when needed."
+path = ["$HOMEBREW_CACHE", "~/.cache/Homebrew", "~/Library/Caches/Homebrew"]
 ```
 
 Rules the tool enforces:
@@ -492,7 +556,8 @@ Rules the tool enforces:
 | `NO_COLOR` | turn colors and the progress bar off |
 | `COLUMNS` | the output fits this width, down to 20 columns |
 
-The built-in config also reads `NVM_DIR`, `BUN_INSTALL_CACHE_DIR` and `BUN_INSTALL`.
+The built-in config also reads the cache variables of the tools it knows, for example
+`NVM_DIR`, `BUN_INSTALL` and `CARGO_HOME`. The [list](#config) names all of them.
 In a pipe or a log file there are no colors and no progress bar: the output is the
 lines of the report and nothing else.
 

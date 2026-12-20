@@ -79,3 +79,66 @@ title = "Playwright browsers"
 icon = "🎭"
 description = "Browsers Playwright downloaded. Playwright downloads them again when needed."
 path = ["$PLAYWRIGHT_BROWSERS_PATH", "~/.cache/ms-playwright"]
+
+[[target]]
+id = "npx-cache"
+title = "npx cache"
+icon = "📦"
+description = "Packages npx downloaded to run. npx downloads them again when needed."
+path = ["$npm_config_cache/_npx", "~/.npm/_npx"]
+
+[[target]]
+id = "yarn-cache"
+title = "Yarn cache"
+icon = "🧶"
+description = "Packages Yarn 1 downloaded. Yarn downloads them again when needed."
+path = ["~/.cache/yarn", "~/Library/Caches/Yarn"]
+
+[[target]]
+id = "pnpm-cache"
+title = "pnpm cache"
+icon = "📦"
+description = "Package metadata and pnpm dlx packages. The pnpm store is not touched."
+path = ["~/.cache/pnpm", "~/Library/Caches/pnpm"]
+
+[[target]]
+id = "node-gyp"
+title = "node-gyp headers"
+icon = "🟢"
+description = "Node headers for native addons. node-gyp downloads them again when needed."
+path = ["~/.cache/node-gyp", "~/Library/Caches/node-gyp"]
+
+[[target]]
+id = "puppeteer"
+title = "Puppeteer browsers"
+icon = "🎭"
+description = 'Browsers Puppeteer downloaded. Get them back with "npx puppeteer browsers install".'
+path = ["$PUPPETEER_CACHE_DIR", "~/.cache/puppeteer"]
+
+[[target]]
+id = "electron"
+title = "Electron cache"
+icon = "🔬"
+description = "Electron archives. They are downloaded again when needed."
+path = ["~/.cache/electron", "~/Library/Caches/electron"]
+
+[[target]]
+id = "pre-commit"
+title = "pre-commit cache"
+icon = "🪝"
+description = "Hook environments. pre-commit builds them again when needed."
+path = ["$PRE_COMMIT_HOME", "~/.cache/pre-commit"]
+
+[[target]]
+id = "cargo-registry"
+title = "Cargo registry"
+icon = "🦀"
+description = "Crates Cargo downloaded. Cargo downloads them again when needed."
+path = ["$CARGO_HOME/registry", "~/.cargo/registry"]
+
+[[target]]
+id = "homebrew-cache"
+title = "Homebrew cache"
+icon = "🍺"
+description = "Archives Homebrew downloaded. Homebrew downloads them again when needed."
+path = ["$HOMEBREW_CACHE", "~/.cache/Homebrew", "~/Library/Caches/Homebrew"]
