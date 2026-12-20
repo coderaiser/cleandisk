@@ -104,7 +104,7 @@ TAPIFY_TIMEOUT = "30000"
 
 [tool.poe.tasks]
 "update"=  "uv sync --upgrade"
-"test:no-worker" = "python -m tapify 'disc_cleaner/**/*.spec.py' --no-worker"
+"test:no-worker" = "tapify 'disc_cleaner/**/*.spec.py' --no-worker"
 "coverage:run" = "coverage run -m tapify 'disc_cleaner/**/*.spec.py'"
 "coverage:report" = "coverage report"
 "coverage:lcov" = "coverage lcov -o coverage.lcov"
@@ -113,7 +113,7 @@ TAPIFY_TIMEOUT = "30000"
 "lint:splin" = "splin ."
 "lint:check" = "ruff check ."
 "lint:format" = "ruff format --check ."
-"fix:lint:splin" = "python -m splin --fix ."
+"fix:lint:splin" = "splin --fix ."
 "fix:lint:check" = "ruff check --fix ."
 "fix:lint:format" = "ruff format ."
 "wisdom" = ["lint", "coverage", "types"]
@@ -121,7 +121,7 @@ TAPIFY_TIMEOUT = "30000"
 
 [tool.poe.tasks.test]
 help = "Run all specs once"
-cmd = "python -m tapify 'disc_cleaner/**/*.spec.py'"
+cmd = "tapify 'disc_cleaner/**/*.spec.py'"
 
 [tool.poe.tasks.coverage]
 help = "Run specs with coverage, print the report, fail below the limit"
