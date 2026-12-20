@@ -5,7 +5,7 @@ from pathlib import Path
 
 UNITS = ('B', 'K', 'M', 'G')
 KILO = 1024
-BLOCK = 512  # st_blocks is counted in units of 512 bytes
+BLOCK = 512
 
 
 def human(size):

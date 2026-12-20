@@ -112,7 +112,8 @@ def _(t):
         links = {}
         first = measure(root / 'a', links=links)
         second = measure(root / 'b', links=links)
-        t.deep_equal((first, second), ((0, 1), (_disk(root / 'a'), 1)))
+        expected = ((0, 1), (_disk(root / 'a'), 1))
+        t.deep_equal((first, second), expected)
         t.end()
 
 
@@ -131,8 +132,9 @@ def _(t):
 
         with mock.patch.object(Path, 'lstat', lstat):
             result = measure(root)
+        expected = (_disk(root), 0)
 
-        t.deep_equal(result, (_disk(root), 0))
+        t.deep_equal(result, expected)
         t.end()
 
 
