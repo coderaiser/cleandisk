@@ -1,0 +1,4 @@
+2026.12.20, v0.2.1
+
+feature:
+- 843f4e5 disc-cleaner: release: migrate to wisdom, read version from metadata
