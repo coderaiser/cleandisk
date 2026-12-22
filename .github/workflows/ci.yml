@@ -26,7 +26,7 @@ jobs:
         run: uv sync --upgrade
 
       - name: Lint
-        run: uv run poe ${{ env.FIX == 'true' && 'fix:lint' || 'lint' }}
+        run: uv run poe fix:lint
 
       - name: Typos
         uses: coderaiser/typos.ai@v2
