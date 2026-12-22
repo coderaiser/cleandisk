@@ -1986,7 +1986,7 @@ def _(t):
     t.end()
 
 
-async def _heights(app, pilot):
+def _heights(app):
     """The frame, the body and the footer: three numbers that must not move."""
     return (
         app.query_one('#frame').outer_size.height,
@@ -1998,17 +1998,17 @@ async def _heights(app, pilot):
 @test('app: the frame keeps its size from the start screen to Done, nothing jumps')
 def _(t):
     async def scenario(app, pilot, root):
-        seen = [await _heights(app, pilot)]
+        seen = [_heights(app)]
         await pilot.press('s')
-        seen.append(await _heights(app, pilot))
+        seen.append(_heights(app))
         await scanned_from_here(app, pilot)
-        seen.append(await _heights(app, pilot))
+        seen.append(_heights(app))
         await pilot.press('c')
         await pilot.pause()
         await pilot.press('y')
         await until(app, pilot, lambda: phase(app) == DONE)
         await pilot.pause()
-        seen.append(await _heights(app, pilot))
+        seen.append(_heights(app))
 
         return seen
 
@@ -2029,7 +2029,7 @@ def _(t):
         await pilot.press('escape')
         await pilot.pause()
 
-        return await _heights(app, pilot)
+        return _heights(app)
 
     result = drive(scenario, size=(100, 30))
     expected = (30, 30 - 10, 3)
