@@ -4,8 +4,8 @@ One line per target: name, size, then details. Nothing decorative.
 """
 
 import json
-from collections.abc import Callable
 from typing import NamedTuple
+lazy from collections.abc import Callable
 
 from cleandisk.cli.console import short, short_left, tilde
 from cleandisk.core.clean import clean, remove_path

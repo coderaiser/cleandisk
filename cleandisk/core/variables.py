@@ -5,7 +5,7 @@ def run_node_version(command=('node', '-v')):
     """Output of `node -v`, empty when node cannot be run."""
     try:
         result = subprocess.run(command, capture_output=True, text=True, timeout=10, check=False)
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         return ''
 
     return result.stdout.strip()

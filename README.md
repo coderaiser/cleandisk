@@ -42,7 +42,7 @@ uv tool install .
 
 [Textual](https://textual.textualize.io) is installed with the tool, it draws the full screen mode.
 
-Python 3.11 or newer on Linux
+Python 3.15 or newer on Linux
 or macOS.
 
 ## Usage

@@ -13,9 +13,9 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        python-version: ["3.11", "3.12", "3.13"]
+        python-version: ["3.15"]
     env:
-      FIX: ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13' }}
+      FIX: ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.15' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -47,7 +47,7 @@ jobs:
         run: uv run poe coverage
 
       - name: Coveralls
-        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13'
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.15'
         continue-on-error: true
         uses: coverallsapp/github-action@v2
         with:

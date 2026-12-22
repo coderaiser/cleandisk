@@ -20,7 +20,7 @@ class CleanResult:
 
     @property
     def failed(self):
-        return tuple(entry for item in self.targets for entry in item.failed)
+        return tuple(*item.failed for item in self.targets)
 
 
 def remove_path(path):
