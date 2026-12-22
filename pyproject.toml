@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cleandisk"
-version = "0.2.4"
+version = "0.3.0"
 description = "Free disk space: clear the Bun cache, remove old Node versions, clear the nvm cache"
 readme = "README.md"
 requires-python = ">=3.15"
