@@ -9,7 +9,8 @@ from cleandisk.core.variables import default_variables, run_node_version
 def _(t):
     command = [sys.executable, '-c', 'print("v1.2.3")']
     result = run_node_version(command)
-    t.equal(result, 'v1.2.3')
+    expected = 'v1.2.3'
+    t.equal(result, expected)
     t.end()
 
 
@@ -21,5 +22,6 @@ def _(t):
 
 @test('variables: default_variables: node_version is a function')
 def _(t):
-    t.equal(default_variables()['node_version'], run_node_version)
+    result = default_variables()['node_version']
+    t.equal(result, run_node_version)
     t.end()

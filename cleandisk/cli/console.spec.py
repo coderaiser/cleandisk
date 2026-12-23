@@ -14,42 +14,48 @@ def _ui(*, color=False, columns=80):
 @test('ui: short: fits')
 def _(t):
     result = short('abc', 10)
-    t.equal(result, 'abc')
+    expected = 'abc'
+    t.equal(result, expected)
     t.end()
 
 
 @test('ui: short: middle ellipsis')
 def _(t):
     result = short('abcdefghij', 6)
-    t.equal(result, 'ab…hij')
+    expected = 'ab…hij'
+    t.equal(result, expected)
     t.end()
 
 
 @test('ui: short: tiny room cuts')
 def _(t):
     result = short('abcdefghij', 3)
-    t.equal(result, 'abc')
+    expected = 'abc'
+    t.equal(result, expected)
     t.end()
 
 
 @test('ui: short_left: fits')
 def _(t):
     result = short_left('abc', 10)
-    t.equal(result, 'abc')
+    expected = 'abc'
+    t.equal(result, expected)
     t.end()
 
 
 @test('ui: short_left: keeps the end and cuts the start')
 def _(t):
     result = short_left('abcdefghij', 6)
-    t.equal(result, '…fghij')
+    expected = '…fghij'
+    t.equal(result, expected)
     t.end()
 
 
 @test('ui: short_left: tiny room keeps the end')
 def _(t):
     result = short_left('abcdefghij', 3)
-    t.equal(result, 'hij')
+    expected = 'hij'
+    t.equal(result, expected)
     t.end()
 
 
@@ -62,28 +68,32 @@ def _(t):
 @test('ui: tilde: the home directory is ~')
 def _(t):
     result = tilde('/home/me', '/home/me')
-    t.equal(result, '~')
+    expected = '~'
+    t.equal(result, expected)
     t.end()
 
 
 @test('ui: tilde: a path inside home starts with ~/')
 def _(t):
     result = tilde('/home/me/.bun/cache', '/home/me')
-    t.equal(result, '~/.bun/cache')
+    expected = '~/.bun/cache'
+    t.equal(result, expected)
     t.end()
 
 
 @test('ui: tilde: a root home changes nothing')
 def _(t):
     result = tilde('/usr/lib', '/')
-    t.equal(result, '/usr/lib')
+    expected = '/usr/lib'
+    t.equal(result, expected)
     t.end()
 
 
 @test('ui: tilde: a sibling of home is not changed')
 def _(t):
     result = tilde('/home/me2/x', '/home/me')
-    t.equal(result, '/home/me2/x')
+    expected = '/home/me2/x'
+    t.equal(result, expected)
     t.end()
 
 
@@ -111,7 +121,8 @@ def _(t):
 def _(t):
     ui, _ = _ui()
     result = ui.paint('32', 'x')
-    t.equal(result, 'x')
+    expected = 'x'
+    t.equal(result, expected)
     t.end()
 
 
@@ -119,7 +130,8 @@ def _(t):
 def _(t):
     ui, _ = _ui(color=True)
     result = ui.paint('32', 'x')
-    t.equal(result, '\033[32mx\033[0m')
+    expected = '\033[32mx\033[0m'
+    t.equal(result, expected)
     t.end()
 
 
@@ -128,7 +140,8 @@ def _(t):
     ui, stream = _ui()
     ui.write('hi')
     result = stream.getvalue()
-    t.equal(result, 'hi\n')
+    expected = 'hi\n'
+    t.equal(result, expected)
     t.end()
 
 
@@ -155,7 +168,8 @@ def _(t):
     ui, stream = _ui(color=True)
     ui.end_bar()
     result = stream.getvalue()
-    t.equal(result, '\r\033[2K')
+    expected = '\r\033[2K'
+    t.equal(result, expected)
     t.end()
 
 

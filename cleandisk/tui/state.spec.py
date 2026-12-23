@@ -231,7 +231,8 @@ def _(t):
         session = _scanned(Path(name))
         session.toggle(9)
         session.toggle(-1)
-        t.equal(session.selected_count, 2)
+        result = session.selected_count
+        t.equal(result, 2)
         t.end()
 
 
@@ -405,7 +406,8 @@ def _(t):
         session = _cleaning(Path(name))
         session.step()
         session.stop()
-        t.equal(session.progress, 10 / 35)
+        result = session.progress
+        t.equal(result, 10 / 35)
         t.end()
 
 
@@ -432,7 +434,8 @@ def _(t):
 @test('state: progress is zero while the user looks at the result')
 def _(t):
     with tempfile.TemporaryDirectory() as name:
-        t.equal(_scanned(Path(name)).progress, 0.0)
+        result = _scanned(Path(name)).progress
+        t.equal(result, 0.0)
         t.end()
 
 
@@ -464,7 +467,8 @@ def _(t):
         clock.now = 50
         session.resume()
         clock.now = 53
-        t.equal(session.elapsed, 5)
+        result = session.elapsed
+        t.equal(result, 5)
         t.end()
 
 
@@ -494,7 +498,8 @@ def _(t):
 @test('state: total bytes to free')
 def _(t):
     with tempfile.TemporaryDirectory() as name:
-        t.equal(_cleaning(Path(name)).total_size, 35)
+        result = _cleaning(Path(name)).total_size
+        t.equal(result, 35)
         t.end()
 
 

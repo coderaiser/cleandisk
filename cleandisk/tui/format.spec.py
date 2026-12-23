@@ -45,14 +45,16 @@ def _(t):
 @test('format: compact_size: gigabytes')
 def _(t):
     result = compact_size(int(1.2 * 1024**3))
-    t.equal(result, '1.2G')
+    expected = '1.2G'
+    t.equal(result, expected)
     t.end()
 
 
 @test('format: compact_size: terabytes are the largest unit')
 def _(t):
     result = compact_size(2048 * 1024**4)
-    t.equal(result, '2048T')
+    expected = '2048T'
+    t.equal(result, expected)
     t.end()
 
 
@@ -73,21 +75,24 @@ def _(t):
 @test('format: compact_count: millions')
 def _(t):
     result = compact_count(1_500_000)
-    t.equal(result, '1.5M')
+    expected = '1.5M'
+    t.equal(result, expected)
     t.end()
 
 
 @test('format: fit: pads')
 def _(t):
     result = fit('ab', 5)
-    t.equal(result, 'ab   ')
+    expected = 'ab   '
+    t.equal(result, expected)
     t.end()
 
 
 @test('format: fit: cuts with an ellipsis')
 def _(t):
     result = fit('abcdefgh', 5)
-    t.equal(result, 'abcd…')
+    expected = 'abcd…'
+    t.equal(result, expected)
     t.end()
 
 
@@ -124,7 +129,8 @@ def _(t):
 @test('format: bar: empty')
 def _(t):
     result = bar(0, 4)
-    t.equal(result, '░░░░')
+    expected = '░░░░'
+    t.equal(result, expected)
     t.end()
 
 

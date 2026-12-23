@@ -11,28 +11,32 @@ from cleandisk.core.sizes import disk_free, human, measure
 @test('sizes: human: bytes have no fraction')
 def _(t):
     result = human(512)
-    t.equal(result, '512B')
+    expected = '512B'
+    t.equal(result, expected)
     t.end()
 
 
 @test('sizes: human: kilobytes')
 def _(t):
     result = human(2048)
-    t.equal(result, '2.0K')
+    expected = '2.0K'
+    t.equal(result, expected)
     t.end()
 
 
 @test('sizes: human: gigabytes')
 def _(t):
     result = human(3 * 1024**3)
-    t.equal(result, '3.0G')
+    expected = '3.0G'
+    t.equal(result, expected)
     t.end()
 
 
 @test('sizes: human: terabytes is the largest unit')
 def _(t):
     result = human(2048 * 1024**4)
-    t.equal(result, '2048.0T')
+    expected = '2048.0T'
+    t.equal(result, expected)
     t.end()
 
 

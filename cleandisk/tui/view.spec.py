@@ -266,7 +266,8 @@ def _(t):
 @test('view: result marks the cursor row')
 def _(t):
     with tempfile.TemporaryDirectory() as name:
-        t.equal(render(_result(Path(name)), 1).cursor, 1)
+        result = render(_result(Path(name)), 1).cursor
+        t.equal(result, 1)
         t.end()
 
 
@@ -288,7 +289,8 @@ def _(t):
         session.toggle(0)
         session.toggle(1)
         expected = ('clean', 'Clean', False)
-        t.deep_equal(_buttons(render(session, 0))[0], expected)
+        result = _buttons(render(session, 0))[0]
+        t.deep_equal(result, expected)
         t.end()
 
 
@@ -328,7 +330,9 @@ def _(t):
 @test('view: confirm lines for a dry run')
 def _(t):
     with tempfile.TemporaryDirectory() as name:
-        t.equal(confirm_lines(_result(Path(name), dry=True))[-1], 'Dry run: nothing is deleted.')
+        result = confirm_lines(_result(Path(name), dry=True))[-1]
+        expected = 'Dry run: nothing is deleted.'
+        t.equal(result, expected)
         t.end()
 
 
@@ -337,7 +341,9 @@ def _(t):
     with tempfile.TemporaryDirectory() as name:
         session = _result(Path(name))
         session.toggle(1)
-        t.equal(confirm_lines(session)[0], 'Remove 1 selected item?')
+        result = confirm_lines(session)[0]
+        expected = 'Remove 1 selected item?'
+        t.equal(result, expected)
         t.end()
 
 
@@ -587,7 +593,8 @@ def _(t):
     with tempfile.TemporaryDirectory() as name:
         view = render(_scan(_session(Path(name)), 0), 0)
         expected = ('░' * 24 + '   0%', '| Checking 1 of 4: Bun cache', 'Found: 0B, 0 files   0:00')
-        t.deep_equal(view.footer, expected)
+        result = view.footer
+        t.deep_equal(result, expected)
         t.end()
 
 

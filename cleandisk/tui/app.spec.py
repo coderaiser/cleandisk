@@ -710,8 +710,9 @@ def _(t):
         return focus(app)
 
     result = drive(scenario)
+    expected = 'exit'
 
-    t.equal(result, 'exit')
+    t.equal(result, expected)
     t.end()
 
 
@@ -946,8 +947,9 @@ def _(t):
         return text(app, '#modal-title')
 
     result = drive(scenario)
+    expected = 'CONFIG'
 
-    t.equal(result, 'CONFIG')
+    t.equal(result, expected)
     t.end()
 
 
@@ -1014,8 +1016,9 @@ def _(t):
         return text(app, '#modal-title')
 
     result = drive(scenario)
+    expected = 'CONFIG'
 
-    t.equal(result, 'CONFIG')
+    t.equal(result, expected)
     t.end()
 
 
@@ -1085,8 +1088,9 @@ def _(t):
         return text(app, '#modal-title')
 
     result = drive(scenario)
+    expected = 'CONFIG'
 
-    t.equal(result, 'CONFIG')
+    t.equal(result, expected)
     t.end()
 
 
@@ -1144,8 +1148,9 @@ def _(t):
         return text(app, '#modal-title')
 
     result = drive(scenario)
+    expected = 'CONFIG'
 
-    t.equal(result, 'CONFIG')
+    t.equal(result, expected)
     t.end()
 
 
@@ -1216,8 +1221,9 @@ def _(t):
         return focus(app)
 
     result = drive(scenario)
+    expected = 'scan'
 
-    t.equal(result, 'scan')
+    t.equal(result, expected)
     t.end()
 
 
@@ -1230,8 +1236,9 @@ def _(t):
         return focus(app)
 
     result = drive(scenario, interval=60)
+    expected = 'stop'
 
-    t.equal(result, 'stop')
+    t.equal(result, expected)
     t.end()
 
 
@@ -1243,8 +1250,9 @@ def _(t):
         return focus(app)
 
     result = drive(scenario)
+    expected = 'clean'
 
-    t.equal(result, 'clean')
+    t.equal(result, expected)
     t.end()
 
 
@@ -1258,8 +1266,9 @@ def _(t):
         return focus(app)
 
     result = drive(scenario, interval=60)
+    expected = 'resume'
 
-    t.equal(result, 'resume')
+    t.equal(result, expected)
     t.end()
 
 
@@ -1273,8 +1282,9 @@ def _(t):
         return focus(app)
 
     result = drive(scenario)
+    expected = 'scan'
 
-    t.equal(result, 'scan')
+    t.equal(result, expected)
     t.end()
 
 
@@ -1900,8 +1910,9 @@ def _(t):
         return text(app, '#confirm-text')
 
     result = drive(scenario)
+    expected = 'Exit Cleandisk?\n\nThe scan stops.'
 
-    t.equal(result, 'Exit Cleandisk?\n\nThe scan stops.')
+    t.equal(result, expected)
     t.end()
 
 

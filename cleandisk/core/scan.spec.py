@@ -198,7 +198,8 @@ def _(t):
         root = Path(name)
         _tree(root, {'second/a': 1})
         target = _target(paths=('$ROOT/first', '$UNSET/x', '$ROOT/second'))
-        t.equal(_scan(target, root).path, root / 'second')
+        result = _scan(target, root).path
+        t.equal(result, root / 'second')
         t.end()
 
 
@@ -207,7 +208,8 @@ def _(t):
     with tempfile.TemporaryDirectory() as name:
         root = Path(name)
         target = _target(paths=('$UNSET/x', '$ROOT/first', '$ROOT/second'))
-        t.equal(_scan(target, root).path, root / 'first')
+        result = _scan(target, root).path
+        t.equal(result, root / 'first')
         t.end()
 
 

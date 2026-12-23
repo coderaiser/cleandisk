@@ -37,7 +37,8 @@ def _has(text, *needles):
 @test('config: parse: defaults')
 def _(t):
     expected = Target(id='a', title='A', paths=('/a',), keep=(), icon='📁', description='')
-    t.deep_equal(parse_config(MINIMAL).targets, (expected,))
+    result = parse_config(MINIMAL).targets
+    t.deep_equal(result, (expected,))
     t.end()
 
 
@@ -60,7 +61,8 @@ keep = ["x", "{v}"]
         icon='🍞',
         description='d',
     )
-    t.deep_equal(parse_config(text).targets, (expected,))
+    result = parse_config(text).targets
+    t.deep_equal(result, (expected,))
     t.end()
 
 
@@ -218,7 +220,8 @@ def _(t):
     targets = parse_config(default_config_text()).targets
     node = next(target for target in targets if target.id == 'node-versions')
     expected = ('{node_version}',)
-    t.deep_equal(node.keep, expected)
+    result = node.keep
+    t.deep_equal(result, expected)
     t.end()
 
 
@@ -289,7 +292,9 @@ def _(t):
 def _(t):
     with tempfile.TemporaryDirectory() as name:
         (Path(name) / DEFAULT_NAME).write_text(MINIMAL)
-        t.equal(_read(None, {}, Path(name))[1], 'built-in defaults')
+        result = _read(None, {}, Path(name))[1]
+        expected = 'built-in defaults'
+        t.equal(result, expected)
         t.end()
 
 

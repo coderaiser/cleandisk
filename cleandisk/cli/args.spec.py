@@ -70,19 +70,25 @@ def _(t):
 
 @test('args: scan command')
 def _(t):
-    t.equal(parse_args(['scan']).command, 'scan')
+    result = parse_args(['scan']).command
+    expected = 'scan'
+    t.equal(result, expected)
     t.end()
 
 
 @test('args: clean command')
 def _(t):
-    t.equal(parse_args(['clean']).command, 'clean')
+    result = parse_args(['clean']).command
+    expected = 'clean'
+    t.equal(result, expected)
     t.end()
 
 
 @test('args: ui command')
 def _(t):
-    t.equal(parse_args(['ui']).command, 'ui')
+    result = parse_args(['ui']).command
+    expected = 'ui'
+    t.equal(result, expected)
     t.end()
 
 
@@ -96,31 +102,41 @@ def _(t):
 
 @test('args: -f FILE')
 def _(t):
-    t.equal(parse_args(['-f', 'a.toml']).config, 'a.toml')
+    result = parse_args(['-f', 'a.toml']).config
+    expected = 'a.toml'
+    t.equal(result, expected)
     t.end()
 
 
 @test('args: --config FILE')
 def _(t):
-    t.equal(parse_args(['--config', 'a.toml']).config, 'a.toml')
+    result = parse_args(['--config', 'a.toml']).config
+    expected = 'a.toml'
+    t.equal(result, expected)
     t.end()
 
 
 @test('args: --config=FILE')
 def _(t):
-    t.equal(parse_args(['--config=a.toml']).config, 'a.toml')
+    result = parse_args(['--config=a.toml']).config
+    expected = 'a.toml'
+    t.equal(result, expected)
     t.end()
 
 
 @test('args: --config without a value')
 def _(t):
-    t.equal(parse_args(['--config']).error, 'option --config needs a value')
+    result = parse_args(['--config']).error
+    expected = 'option --config needs a value'
+    t.equal(result, expected)
     t.end()
 
 
 @test('args: --config= with an empty value')
 def _(t):
-    t.equal(parse_args(['--config=']).error, 'option --config needs a value')
+    result = parse_args(['--config=']).error
+    expected = 'option --config needs a value'
+    t.equal(result, expected)
     t.end()
 
 
@@ -134,19 +150,25 @@ def _(t):
 
 @test('args: a flag with a value is an unknown option')
 def _(t):
-    t.equal(parse_args(['--yes=1']).error, 'unknown option: --yes=1')
+    result = parse_args(['--yes=1']).error
+    expected = 'unknown option: --yes=1'
+    t.equal(result, expected)
     t.end()
 
 
 @test('args: unknown command')
 def _(t):
-    t.equal(parse_args(['wipe']).error, 'unknown command: wipe')
+    result = parse_args(['wipe']).error
+    expected = 'unknown command: wipe'
+    t.equal(result, expected)
     t.end()
 
 
 @test('args: two commands')
 def _(t):
-    t.equal(parse_args(['scan', 'clean']).error, 'unexpected argument: clean')
+    result = parse_args(['scan', 'clean']).error
+    expected = 'unexpected argument: clean'
+    t.equal(result, expected)
     t.end()
 
 

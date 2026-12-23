@@ -146,7 +146,8 @@ def _(t):
 
 @test('main: -c prints the version')
 def _(t):
-    t.equal(_run(['-c'], config=False)['out'], f'v{__version__}\n')
+    result = _run(['-c'], config=False)['out']
+    t.equal(result, f'v{__version__}\n')
     t.end()
 
 
@@ -352,7 +353,8 @@ def _(t):
 @test('main: answer y cleans')
 def _(t):
     expected = ['v2.0.0']
-    t.deep_equal(_run([], answer=' Y ')['versions'], expected)
+    result = _run([], answer=' Y ')['versions']
+    t.deep_equal(result, expected)
     t.end()
 
 
