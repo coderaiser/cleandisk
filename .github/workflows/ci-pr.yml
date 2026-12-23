@@ -27,6 +27,12 @@ jobs:
       - name: Sync dependencies
         run: uv sync --upgrade
 
+      - name: Lint AI
+        if: matrix.os == 'ubuntu-latest'
+        uses: coderaiser/nezumi@v1
+        with:
+          paths: .
+
       - name: Lint
         run: uv run poe fix:lint
 
