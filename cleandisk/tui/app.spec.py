@@ -2001,7 +2001,7 @@ def _heights(app):
     """The frame, the body and the footer: three numbers that must not move."""
     return (
         app.query_one('#frame').outer_size.height,
-        app.query_one('#body').size.height,
+        app.query_one('#list').size.height,
         app.query_one('#footer').size.height,
     )
 
@@ -2057,4 +2057,112 @@ def _(t):
         return button.region.bottom <= app.query_one('#frame').region.bottom
 
     t.ok(drive(scenario, size=(40, 16)))
+    t.end()
+
+
+SHORT = (40, 12)
+MANY = 30
+
+
+def drive_long(scenario):
+    """Like `drive`, with more targets than a short terminal can show."""
+    with tempfile.TemporaryDirectory() as name:
+        root = Path(name)
+        targets = []
+
+        for index in range(MANY):
+            (root / f't{index}').mkdir()
+            (root / f't{index}' / 'x').write_bytes(b'x')
+            target = Target(id=f't{index}', title=f'Tool {index}', paths=(f'$ROOT/t{index}',))
+            targets.append(target)
+
+        system = System(env={'ROOT': str(root)}, home=root / 'h', variables={}, free=_free)
+        session = Session(Config(targets=tuple(targets)), 'my/cleandisk.toml', system, dry=True)
+        app = CleandiskApp(session, interval=60)
+
+        async def go():
+            async with app.run_test(size=SHORT) as pilot:
+                await scanned(app, pilot)
+
+                return await scenario(app, pilot)
+
+        return asyncio.run(go())
+
+
+def _window(app):
+    """The first and the last body line on screen."""
+    area = app.query_one('#list')
+    top = round(area.scroll_y)
+
+    return top, top + area.size.height - 1
+
+
+def _visible(app, line):
+    first, last = _window(app)
+
+    return first <= line <= last
+
+
+@test('app: the list scrolls down with the cursor')
+def _(t):
+    async def scenario(app, pilot):
+        await pilot.press('G')
+        await pilot.pause(0.05)
+
+        return _window(app)[0] > 0, _visible(app, MANY - 1)
+
+    result = drive_long(scenario)
+    expected = (True, True)
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: the list scrolls back up with the cursor')
+def _(t):
+    async def scenario(app, pilot):
+        await pilot.press('G')
+        await pilot.pause(0.05)
+        await pilot.press('g')
+        await pilot.pause(0.05)
+
+        return _window(app)[0]
+
+    result = drive_long(scenario)
+    t.equal(result, 0)
+    t.end()
+
+
+@test('app: a click in a scrolled list selects the row under the mouse')
+def _(t):
+    async def scenario(app, pilot):
+        await pilot.press('G')
+        await pilot.pause(0.05)
+        top = _window(app)[0]
+        await pilot.click('#list', offset=(1, 0))
+        await pilot.pause(0.05)
+
+        return top > 0, app.cursor == top, f't{top}' in app.session.selected
+
+    result = drive_long(scenario)
+    expected = (True, True, False)
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('app: arrows scroll the list when cleaning is done')
+def _(t):
+    async def scenario(app, pilot):
+        await pilot.press('c')
+        await pilot.pause(0.05)
+        await pilot.click('#yes')
+        await until(app, pilot, lambda: phase(app) == DONE)
+        await pilot.pause(0.05)
+        before = _window(app)[0]
+        await pilot.press('up')
+        await pilot.pause(0.05)
+
+        return before - _window(app)[0]
+
+    result = drive_long(scenario)
+    t.equal(result, 1)
     t.end()

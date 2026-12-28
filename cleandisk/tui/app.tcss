@@ -18,7 +18,8 @@ Button:disabled { opacity: 50%; }
 #title { color: black; }
 #modal-title { color: black; }
 #top Button { width: auto; }
-#body { height: 1fr; min-height: 3; color: #ffffff; }
+#list { height: 1fr; min-height: 3; scrollbar-size: 0 0; }
+#body { height: auto; color: #ffffff; }
 #footer { height: 3; }
 .rule { width: 100%; height: 1; color: white; text-wrap: nowrap; text-overflow: clip; overflow: hidden; }
 .window .rule { color: black; }

@@ -59,10 +59,12 @@ class View:
     footer: tuple = ()
     buttons: tuple = ()
     cursor: int | None = None
+    follow: int | None = None
 
 
-def _view(title, lines, footer=(), buttons=(), cursor=None):
-    return View(title, tuple(lines), tuple(footer), tuple(buttons), cursor)
+def _view(title, lines, footer=(), buttons=(), **marks):
+    """`follow` is the body line that has to stay on screen."""
+    return View(title, tuple(lines), tuple(footer), tuple(buttons), **marks)
 
 
 def _menu_buttons(*first):
@@ -135,15 +137,18 @@ def _seen_line(session):
 
 
 def _scanning(session, _cursor, inner):
+    lines = _scan_lines(session, inner)
+
     return _view(
         'SCANNING...',
-        _scan_lines(session, inner),
+        lines,
         footer=(
             progress_line(session.progress, inner),
             _checking_line(session, inner),
             _seen_line(session),
         ),
         buttons=(Button('stop', 'Stop'),),
+        follow=len(lines) - 1 if lines else None,
     )
 
 
@@ -175,6 +180,7 @@ def _result(session, cursor, inner):
         for item in found
     ] or [' ' * NOTE_INDENT + 'Nothing to clean.']
     notes = _notes(session, inner)
+    cursor = min(cursor, len(found) - 1) if found else None
 
     return _view(
         'SCAN RESULT',
@@ -186,7 +192,8 @@ def _result(session, cursor, inner):
             Button('clean', 'Clean', session.can_clean),
             Button('rescan', 'Rescan'),
         ),
-        cursor=min(cursor, len(found) - 1) if found else None,
+        cursor=cursor,
+        follow=cursor,
     )
 
 
@@ -195,6 +202,8 @@ def _freed_line(session):
 
 
 def _cleaning(session, _cursor, inner):
+    states = [state for _title, state, _item in session.clean_rows]
+
     return _view(
         'CLEANING...',
         _clean_lines(session, inner),
@@ -203,6 +212,7 @@ def _cleaning(session, _cursor, inner):
             f'{_freed_line(session)}   Elapsed:{elapsed_text(session.elapsed)}',
         ),
         buttons=(Button('stop', 'Stop'),),
+        follow=states.index(ACTIVE) if ACTIVE in states else None,
     )
 
 

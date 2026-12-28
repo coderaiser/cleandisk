@@ -11,7 +11,7 @@ from typing import ClassVar
 from rich.text import Text
 from textual.app import App
 from textual.binding import Binding, BindingType
-from textual.containers import Horizontal, Vertical
+from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.content import Content
 from textual.css.query import NoMatches
 from textual.drivers.linux_driver import LinuxDriver
@@ -21,7 +21,7 @@ from textual.screen import ModalScreen
 from textual.widgets import Button, OptionList, Static
 
 from cleandisk.tui.format import WIDTH
-from cleandisk.tui.state import CLEANING, RESULT, SCANNING, STOPPED
+from cleandisk.tui.state import CLEANING, DONE, RESULT, SCANNING, STOPPED
 from cleandisk.tui.texts import MENU
 from cleandisk.tui.view import confirm_lines, exit_lines, render
 
@@ -139,6 +139,10 @@ class Body(Static):
 
     def on_mouse_down(self, event):
         self.post_message(self.RowClicked(event.y))
+
+
+class ListArea(VerticalScroll, can_focus=False):
+    """Scrolls the rows. It takes no focus, so the keys stay with the app."""
 
 
 class Window(ModalScreen):
@@ -311,6 +315,7 @@ class CleandiskApp(App):
         self.interval = interval
         self.cursor = 0
         self.current = None
+        self._followed = (None, None)
         self._probing = False
         self._cleaning = False
         self.inner = WIDTH - 2
@@ -326,7 +331,10 @@ class CleandiskApp(App):
                 yield Static(id='title')
 
             yield Static(RULE, classes='rule')
-            yield Body(id='body')
+
+            with ListArea(id='list'):
+                yield Body(id='body')
+
             yield Static(RULE, classes='rule', id='footer-rule')
             yield Static(id='footer')
             yield Static(RULE, classes='rule')
@@ -368,6 +376,44 @@ class CleandiskApp(App):
                 button.disabled = not spec.enabled
 
         self._focus_primary()
+        self.call_after_refresh(self._follow)
+
+    def _follow(self):
+        """Scroll to the line in use. Only when it moves, so the mouse wheel is not undone."""
+        view = self.current
+
+        if view is None:  # pragma: no cover - a view is drawn before this runs
+            return
+
+        phase = self.session.phase
+        old_phase, old_line = self._followed
+
+        if (phase, view.follow) == (old_phase, old_line):
+            return
+
+        self._followed = (phase, view.follow)
+
+        with contextlib.suppress(NoMatches):
+            area = self.query_one('#list', ListArea)
+
+            if view.follow is None:
+                if phase not in (old_phase, DONE):
+                    area.scroll_to(y=0, animate=False, immediate=True)
+
+                return
+
+            height = area.size.height
+            top = round(area.scroll_y)
+            line = view.follow
+            last = line
+
+            if phase == RESULT and line == len(self.session.found) - 1:
+                last = min(len(view.body) - 1, line + height - 1)
+
+            if line < top:
+                area.scroll_to(y=line, animate=False, immediate=True)
+            elif last >= top + height:
+                area.scroll_to(y=last - height + 1, animate=False, immediate=True)
 
     def _focus_primary(self):
         """Keep a button focused: the one to press next. The user's own choice stays."""
@@ -441,7 +487,7 @@ class CleandiskApp(App):
             'clean': phase == RESULT and self.session.can_clean,
             'stop': phase in BUSY,
             'resume': phase == STOPPED,
-            'cursor': phase == RESULT,
+            'cursor': phase in (RESULT, DONE, STOPPED),
             'cursor_to': phase == RESULT,
             'select_row': phase == RESULT,
         }
@@ -462,6 +508,12 @@ class CleandiskApp(App):
         self.refresh_view()
 
     def action_cursor(self, delta):
+        """Move the cursor. A list without one scrolls instead."""
+        if self.session.phase != RESULT:
+            self.query_one('#list', ListArea).scroll_relative(y=delta, animate=False)
+
+            return
+
         self.cursor += delta
         self.refresh_view()
 
