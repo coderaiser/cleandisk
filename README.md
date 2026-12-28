@@ -531,6 +531,48 @@ title = "node-llama-cpp models"
 icon = "🦙"
 description = "Models node-llama-cpp downloaded. Download them again when needed."
 path = "~/.node-llama-cpp/models"
+
+[[target]]
+id = "jetbrains-cache"
+title = "JetBrains caches"
+icon = "🧠"
+description = "IDE indexes and Local History. Close the IDEs first."
+path = "~/Library/Caches/JetBrains"
+
+[[target]]
+id = "slack-service-worker"
+title = "Slack service worker cache"
+icon = "💬"
+description = "Web files Slack stored. Quit Slack first."
+path = "~/Library/Application Support/Slack/Service Worker/CacheStorage"
+
+[[target]]
+id = "slack-cache"
+title = "Slack cache"
+icon = "💬"
+description = "Files Slack downloaded. Quit Slack first."
+path = "~/Library/Application Support/Slack/Cache"
+
+[[target]]
+id = "chrome-cache"
+title = "Google caches"
+icon = "🌐"
+description = "Chrome and other Google caches. Quit Chrome first."
+path = "~/Library/Caches/Google"
+
+[[target]]
+id = "vscode-cached-data"
+title = "VS Code cached data"
+icon = "📝"
+description = "Compiled code VS Code stored. Quit VS Code first."
+path = "~/Library/Application Support/Code/CachedData"
+
+[[target]]
+id = "vscode-cache"
+title = "VS Code cache"
+icon = "📝"
+description = "Web files VS Code stored. Quit VS Code first."
+path = "~/Library/Application Support/Code/Cache"
 ```
 
 Rules the tool enforces:

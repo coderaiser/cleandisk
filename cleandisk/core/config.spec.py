@@ -210,6 +210,12 @@ def _(t):
         'cargo-registry',
         'homebrew-cache',
         'node-llama-cpp',
+        'jetbrains-cache',
+        'slack-service-worker',
+        'slack-cache',
+        'chrome-cache',
+        'vscode-cached-data',
+        'vscode-cache',
     ]
     t.deep_equal(ids, expected)
     t.end()
