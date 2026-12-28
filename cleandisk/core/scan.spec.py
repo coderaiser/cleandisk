@@ -199,7 +199,7 @@ def _(t):
         _tree(root, {'second/a': 1})
         target = _target(paths=('$ROOT/first', '$UNSET/x', '$ROOT/second'))
         result = _scan(target, root).path
-        t.equal(result, root / 'second')
+        t.deep_equal(result, root / 'second')
         t.end()
 
 
@@ -209,7 +209,7 @@ def _(t):
         root = Path(name)
         target = _target(paths=('$UNSET/x', '$ROOT/first', '$ROOT/second'))
         result = _scan(target, root).path
-        t.equal(result, root / 'first')
+        t.deep_equal(result, root / 'first')
         t.end()
 
 

@@ -10,14 +10,14 @@ HOME = Path('/home/me')
 @test('expand: ~ is the home directory')
 def _(t):
     result = expand_path('~', {}, HOME)
-    t.equal(result, HOME)
+    t.deep_equal(result, HOME)
     t.end()
 
 
 @test('expand: ~/ prefix is the home directory')
 def _(t):
     result = expand_path('~/.cache/x', {}, HOME)
-    t.equal(result, Path('/home/me/.cache/x'))
+    t.deep_equal(result, Path('/home/me/.cache/x'))
     t.end()
 
 
@@ -30,14 +30,14 @@ def _(t):
 @test('expand: $VAR')
 def _(t):
     result = expand_path('$ROOT/a', {'ROOT': '/r'}, HOME)
-    t.equal(result, Path('/r/a'))
+    t.deep_equal(result, Path('/r/a'))
     t.end()
 
 
 @test('expand: ${VAR}')
 def _(t):
     result = expand_path('${ROOT}/a', {'ROOT': '/r'}, HOME)
-    t.equal(result, Path('/r/a'))
+    t.deep_equal(result, Path('/r/a'))
     t.end()
 
 
@@ -62,12 +62,12 @@ def _(t):
 @test('expand: dots are normalized')
 def _(t):
     result = expand_path('/a/b/../c', {}, HOME)
-    t.equal(result, Path('/a/c'))
+    t.deep_equal(result, Path('/a/c'))
     t.end()
 
 
 @test('expand: cannot climb above the root')
 def _(t):
     result = expand_path('/a/../..', {}, HOME)
-    t.equal(result, Path('/'))
+    t.deep_equal(result, Path('/'))
     t.end()
