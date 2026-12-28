@@ -1,3 +1,10 @@
+2026.12.28, v0.4.0
+
+feature:
+- c4c596f cleandisk: scrolling
+- 0fb2eaf cleandisk: config: add macOS app caches
+- 69d07c9 cleandisk: actions: add Lint AI with nezumi
+
 2026.12.22, v0.3.0
 
 feature:
