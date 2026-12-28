@@ -403,7 +403,6 @@ run a list of deletions that came with a project.
 [[target]]
 id = "bun-cache"
 title = "Bun cache"
-icon = "🍞"
 description = "Packages Bun downloaded. Bun downloads them again when needed."
 path = [
     "$BUN_INSTALL_CACHE_DIR",
@@ -415,7 +414,6 @@ path = [
 [[target]]
 id = "node-versions"
 title = "Old Node versions"
-icon = "🟢"
 description = "Node versions installed by nvm, except the one in use."
 path = ["$NVM_DIR/versions/node", "~/.nvm/versions/node"]
 keep = ["{node_version}"]
@@ -423,154 +421,132 @@ keep = ["{node_version}"]
 [[target]]
 id = "nvm-cache"
 title = "nvm cache"
-icon = "📦"
 description = "Archives and sources nvm downloaded."
 path = ["$NVM_DIR/.cache", "~/.nvm/.cache"]
 
 [[target]]
 id = "npm-cache"
 title = "npm cache"
-icon = "📦"
 description = "Packages npm downloaded. npm downloads them again when needed."
 path = ["$npm_config_cache/_cacache", "~/.npm/_cacache"]
 
 [[target]]
 id = "pip-cache"
 title = "pip cache"
-icon = "🐍"
 description = "Wheels and sources pip downloaded."
 path = ["$PIP_CACHE_DIR", "~/.cache/pip"]
 
 [[target]]
 id = "uv-cache"
 title = "uv cache"
-icon = "⚡"
 description = "Packages uv downloaded. uv downloads them again when needed."
 path = ["$UV_CACHE_DIR", "~/.cache/uv"]
 
 [[target]]
 id = "go-build"
 title = "Go build cache"
-icon = "🐹"
 description = "Compiled Go packages. Go rebuilds them when needed."
 path = ["$GOCACHE", "~/.cache/go-build"]
 
 [[target]]
 id = "playwright"
 title = "Playwright browsers"
-icon = "🎭"
 description = "Browsers Playwright downloaded. Playwright downloads them again when needed."
 path = ["$PLAYWRIGHT_BROWSERS_PATH", "~/.cache/ms-playwright"]
 
 [[target]]
 id = "npx-cache"
 title = "npx cache"
-icon = "📦"
 description = "Packages npx downloaded to run. npx downloads them again when needed."
 path = ["$npm_config_cache/_npx", "~/.npm/_npx"]
 
 [[target]]
 id = "yarn-cache"
 title = "Yarn cache"
-icon = "🧶"
 description = "Packages Yarn 1 downloaded. Yarn downloads them again when needed."
 path = ["~/.cache/yarn", "~/Library/Caches/Yarn"]
 
 [[target]]
 id = "pnpm-cache"
 title = "pnpm cache"
-icon = "📦"
 description = "Package metadata and pnpm dlx packages. The pnpm store is not touched."
 path = ["~/.cache/pnpm", "~/Library/Caches/pnpm"]
 
 [[target]]
 id = "node-gyp"
 title = "node-gyp headers"
-icon = "🟢"
 description = "Node headers for native addons. node-gyp downloads them again when needed."
 path = ["~/.cache/node-gyp", "~/Library/Caches/node-gyp"]
 
 [[target]]
 id = "puppeteer"
 title = "Puppeteer browsers"
-icon = "🎭"
 description = 'Browsers Puppeteer downloaded. Get them back with "npx puppeteer browsers install".'
 path = ["$PUPPETEER_CACHE_DIR", "~/.cache/puppeteer"]
 
 [[target]]
 id = "electron"
 title = "Electron cache"
-icon = "🔬"
 description = "Electron archives. They are downloaded again when needed."
 path = ["~/.cache/electron", "~/Library/Caches/electron"]
 
 [[target]]
 id = "pre-commit"
 title = "pre-commit cache"
-icon = "🪝"
 description = "Hook environments. pre-commit builds them again when needed."
 path = ["$PRE_COMMIT_HOME", "~/.cache/pre-commit"]
 
 [[target]]
 id = "cargo-registry"
 title = "Cargo registry"
-icon = "🦀"
 description = "Crates Cargo downloaded. Cargo downloads them again when needed."
 path = ["$CARGO_HOME/registry", "~/.cargo/registry"]
 
 [[target]]
 id = "homebrew-cache"
 title = "Homebrew cache"
-icon = "🍺"
 description = "Archives Homebrew downloaded. Homebrew downloads them again when needed."
 path = ["$HOMEBREW_CACHE", "~/.cache/Homebrew", "~/Library/Caches/Homebrew"]
 
 [[target]]
 id = "node-llama-cpp"
 title = "node-llama-cpp models"
-icon = "🦙"
 description = "Models node-llama-cpp downloaded. Download them again when needed."
 path = "~/.node-llama-cpp/models"
 
 [[target]]
 id = "jetbrains-cache"
 title = "JetBrains caches"
-icon = "🧠"
 description = "IDE indexes and Local History. Close the IDEs first."
 path = "~/Library/Caches/JetBrains"
 
 [[target]]
 id = "slack-service-worker"
 title = "Slack service worker cache"
-icon = "💬"
 description = "Web files Slack stored. Quit Slack first."
 path = "~/Library/Application Support/Slack/Service Worker/CacheStorage"
 
 [[target]]
 id = "slack-cache"
 title = "Slack cache"
-icon = "💬"
 description = "Files Slack downloaded. Quit Slack first."
 path = "~/Library/Application Support/Slack/Cache"
 
 [[target]]
 id = "chrome-cache"
 title = "Google caches"
-icon = "🌐"
 description = "Chrome and other Google caches. Quit Chrome first."
 path = "~/Library/Caches/Google"
 
 [[target]]
 id = "vscode-cached-data"
 title = "VS Code cached data"
-icon = "📝"
 description = "Compiled code VS Code stored. Quit VS Code first."
 path = "~/Library/Application Support/Code/CachedData"
 
 [[target]]
 id = "vscode-cache"
 title = "VS Code cache"
-icon = "📝"
 description = "Web files VS Code stored. Quit VS Code first."
 path = "~/Library/Application Support/Code/Cache"
 ```
