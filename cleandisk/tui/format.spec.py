@@ -68,7 +68,7 @@ def _(t):
 @test('format: compact_count: thousands')
 def _(t):
     expected = ['1.0k', '9.1k', '12.3k']
-    t.deep_equal([compact_count(1000), compact_count(9123), compact_count(12300)], expected)
+    t.deep_equal([compact_count(1000), compact_count(9123), compact_count(12_300)], expected)
     t.end()
 
 
